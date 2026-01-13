@@ -73,6 +73,7 @@ function AllCourses() {
         <form
           action=""
           className="space-y-4 text-sm bg-gray-600 border-white text-white border p-5 rounded-2xl"
+          onSubmit={(e) => e.preventDefault()}
         >
           <button
             className="group flex items-center gap-2 px-3 py-2 bg-black text-white cursor-pointer font-medium rounded-lg shadow-lg transition-all hover:bg-gray-900"

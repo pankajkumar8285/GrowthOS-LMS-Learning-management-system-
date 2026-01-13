@@ -7,6 +7,7 @@ import useCurrentUser from "./hooks/getCurrentUser";
 import getAllReviews from "./hooks/getAllReviews";
 import Profile from "./pages/Profile";
 import { useSelector } from "react-redux";
+import AllCourses from "./pages/AllCourses";
 import ForgetPassword from "./pages/ForgetPassword";
 import EditProfile from "./pages/EditProfile";
 import Dashboard from "./pages/Educator/Dashboard";
@@ -19,7 +20,6 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import getAllUsers from "./hooks/getAllUsers";
 import getAllCourses from "./hooks/getAllCourses";
-import AllCourses from "./pages/AllCourses";
 import CreateLecture from "./pages/Educator/CreateLecture";
 import EditLecture from "./pages/Educator/EditLecture";
 import ViewCourse from "./pages/ViewCourse";
@@ -36,9 +36,9 @@ function App() {
   getCreatorCourse();
   getAllCourses();
   getPublishedCourse();
-  
+
   ScrollToTop();
-  
+
   const { userData } = useSelector((state) => state.user);
   return (
     <>
@@ -134,43 +134,21 @@ function App() {
         />
         <Route
           path="/viewcourse/:courseId"
-          element={
-            userData ? (
-              <ViewCourse />
-            ) : (
-              <Navigate to={"/signup"} />
-            )
-          }
+          element={userData ? <ViewCourse /> : <Navigate to={"/signup"} />}
         />
         <Route
           path="/viewlectures/:courseId"
-          element={
-            userData ? (
-              <ViewLectures />
-            ) : (
-              <Navigate to={"/signup"} />
-            )
-          }
+          element={userData ? <ViewLectures /> : <Navigate to={"/signup"} />}
         />
         <Route
           path="/mycourses"
           element={
-            userData ? (
-              <MyEnrolledCourses />
-            ) : (
-              <Navigate to={"/signup"} />
-            )
+            userData ? <MyEnrolledCourses /> : <Navigate to={"/signup"} />
           }
         />
         <Route
           path="/search"
-          element={
-            userData ? (
-              <SearchWithAi />
-            ) : (
-              <Navigate to={"/signup"} />
-            )
-          }
+          element={userData ? <SearchWithAi /> : <Navigate to={"/signup"} />}
         />
       </Routes>
     </>
