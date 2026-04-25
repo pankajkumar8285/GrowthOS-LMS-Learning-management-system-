@@ -5,15 +5,17 @@ import { FaArrowLeftLong } from "react-icons/fa6";
 import { FaCode } from "react-icons/fa";
 import { FaRocket } from "react-icons/fa";
 import { FaPlayCircle } from "react-icons/fa";
+import Nav from "../components/Nav";
 
 function MyEnrolledCourses() {
   const { userData } = useSelector((state) => state.user);
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen w-full px-4 py-9 bg-gray-50">
+    <div className="min-h-screen w-full px-4 py-9 mt-15 bg-gray-50">
+      <Nav />
       <FaArrowLeftLong
-        onClick={() => navigate("/")}
-        className="absolute left-[4%]  top-11 w-[22px] h-[22px] cursor-pointer text-gray-700 hover:scale-110 hover:text-black transition"
+        onClick={() => navigate(-1)}
+        className="absolute left-[4%]  top-24 w-[22px] h-[22px] cursor-pointer text-gray-700 hover:scale-110 hover:text-black transition"
       />
       <h1 className="text-3xl text-center font-bold text-gray-800 mb-6">
         My Enrolled Courses

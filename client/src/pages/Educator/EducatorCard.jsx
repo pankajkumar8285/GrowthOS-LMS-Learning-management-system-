@@ -2,23 +2,22 @@ import React, { useRef } from "react";
 import { HiOutlineChevronLeft, HiOutlineChevronRight } from "react-icons/hi";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import Educator from "./Educator";
 
 const EducatorCard = () => {
   const scrollRef = useRef(null);
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const { users } = useSelector((state) => state.user);
   const { courses } = useSelector((state) => state.course);
 
- 
   const educators = users?.filter((user) => user.role === "educator") || [];
 
-  
   const getTotalCourses = (educatorId) => {
     return (
       courses?.filter(
         (course) =>
-          course.creator === educatorId || course.creator?._id === educatorId
+          course.creator === educatorId || course.creator?._id === educatorId,
       ).length || 0
     );
   };
@@ -48,46 +47,15 @@ const EducatorCard = () => {
             className="flex gap-6 overflow-x-auto overflow-y-hidden scroll-smooth no-scrollbar"
           >
             {educators.map((instructor) => (
-              <div
+              <Educator
                 key={instructor._id}
-                className="group min-w-[220px] sm:min-w-60 md:min-w-[260px] bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
-              >
-                
-                <div className="relative w-full h-48 md:h-56">
-                  <img
-                    src={instructor.avatar}
-                    alt={instructor.name}
-                    className="w-full h-full object-cover rounded-t-2xl"
-                  />
-
-                  
-                  <div className="absolute bottom-3 left-3 bg-gray-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow">
-                    {getTotalCourses(instructor._id)} Courses
-                  </div>
-                </div>
-
-                
-                <div className="p-4 text-center">
-                  <h3 className="text-lg font-semibold mb-1">
-                    {instructor.name}
-                  </h3>
-
-                  <p className="text-gray-500 text-sm mb-2">
-                    {instructor.role?.[0].toUpperCase() +
-                      instructor.role?.slice(1)}
-                  </p>
-
-                  
-                  <p className="text-gray-600 text-xs mb-3 opacity-0 max-h-0 group-hover:max-h-16 group-hover:opacity-100 transition-all duration-500 overflow-hidden">
-                    {instructor.description || "Expert Educator"}
-                  </p>
-
-                  <button className="border border-gray-600 text-gray-800 px-4 py-1.5 rounded-full text-sm font-medium cursor-pointer hover:bg-gray-600 hover:text-white transition-all"
-                  onClick={() => navigate(`/profile/${instructor._id}`)}>
-                    View Profile
-                  </button>
-                </div>
-              </div>
+                id={instructor._id}
+                role={instructor.role}
+                description={instructor.description}
+                name={instructor.name}
+                avatar={instructor.avatar}
+                totalEducator={getTotalCourses(instructor._id)}
+              />
             ))}
 
             {educators.length === 0 && (
@@ -97,9 +65,11 @@ const EducatorCard = () => {
             )}
           </div>
 
-          
           <div className="relative flex flex-col lg:flex-row items-center justify-center mt-6 gap-6">
-            <button className="bg-white shadow-lg border px-8 py-3 rounded-full text-lg font-semibold cursor-pointer hover:bg-gray-800 hover:text-white transition-colors">
+            <button
+              onClick={() => navigate("/alleducators")}
+              className="bg-white shadow-lg border px-8 py-3 rounded-full text-lg font-semibold cursor-pointer hover:bg-gray-800 hover:text-white transition-colors"
+            >
               View All Instructor
             </button>
 

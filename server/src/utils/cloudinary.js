@@ -13,7 +13,7 @@ const uploadOnCloudinary = async (filePath) => {
 
     const result = await cloudinary.uploader.upload(filePath, {
       folder: "uploads",
-      resource_type: "auto",
+      resource_type: "raw",
     });
 
     fs.unlinkSync(filePath);

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import FooterSection from "./Footer";
-import Nav from "../components/Nav";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { serverUrl } from "../App";
@@ -37,7 +36,6 @@ const Contact = () => {
   return (
     <>
       <div className="min-h-screen w-full bg-white overflow-hidden">
-        <Nav />
 
         <section className="relative isolate overflow-hidden">
           <div className="absolute inset-0 bg-gray-900" />

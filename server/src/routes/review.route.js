@@ -5,6 +5,6 @@ import { createReview, getReviews } from "../controllers/review.controller.js";
 const reviewRouter = express.Router();
 
 reviewRouter.post("/createreview", verifyUser, createReview);
-reviewRouter.get("/getreviews", verifyUser, getReviews);
+reviewRouter.get("/getreviews", getReviews);
 
 export { reviewRouter };

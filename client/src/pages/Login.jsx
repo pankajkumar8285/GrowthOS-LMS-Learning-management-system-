@@ -10,6 +10,40 @@ import { ClipLoader } from "react-spinners";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 
+
+// ── Device helpers ─────────────────────────────────────────────────────────
+function getDeviceType() {
+  return /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent
+  )
+    ? "mobile"
+    : "desktop";
+}
+
+function getDeviceId() {
+  const key = "__device_id__";
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
+// ── Session helpers (swap localStorage → your API in production) ───────────
+const SESSION_KEY = "__active_sessions__";
+
+function getSessions() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveSession(deviceType, deviceId, userId) {
+  const s = getSessions();
+  s[deviceType] = { deviceId, userId, loginAt: new Date().toISOString() };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+}
+
+
 function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -18,23 +52,45 @@ function Login() {
 
   const dispatch = useDispatch()
 
-  const handleSignin = async () => {
-  setLoading(true);
-  try {
-    const result = await axios.post(
-      `${serverUrl}/auth/signin`,
-      { email, password },
-      { withCredentials: true }
-    );
-    dispatch(setUserData(result.data.data.user));
-    navigate("/");
-    toast.success("Login successfully");
-  } catch (error) {
-    toast.error(error?.response?.data?.message || "Login failed");
-  } finally {
-    setLoading(false);
-  }
-};
+ const handleSignin = async () => {
+    setLoading(true);
+    try {
+      const result = await axios.post(
+        `${serverUrl}/auth/signin`,
+        { email, password },
+        { withCredentials: true }
+      );
+
+      const user       = result.data.data.user;
+      const deviceType = getDeviceType();   // "mobile" or "desktop"
+      const deviceId   = getDeviceId();     // unique ID for this browser
+
+      // ── 2-device check ──────────────────────────────────────────────────
+      const sessions     = getSessions();
+      const slotOccupant = sessions[deviceType];
+
+      if (slotOccupant && slotOccupant.deviceId !== deviceId) {
+        // Another device of the same type is already logged in
+        toast.error(
+          `Already logged in on another ${deviceType}. ` +
+          `Please log out from that ${deviceType} first.`
+        );
+        setLoading(false);
+        return; // stop — don't dispatch or navigate
+      }
+
+      // ── All clear: save session and proceed ─────────────────────────────
+      saveSession(deviceType, deviceId, user._id);
+      dispatch(setUserData(user));
+      navigate("/");
+      toast.success("Login successfully");
+
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
   return (

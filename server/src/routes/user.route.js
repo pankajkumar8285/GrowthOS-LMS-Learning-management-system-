@@ -6,7 +6,7 @@ import { upload } from "../middlewares/multer.middleware.js";
 const userRouter = express.Router();
 
 userRouter.get("/get-currentuser", verifyUser, getCurrentUser);
-userRouter.get("/get-allusers", verifyUser, getAllUsers);
+userRouter.get("/get-allusers", getAllUsers);
 userRouter.get("/get-user/:userId", getUserById);
 userRouter.post("/profile", verifyUser, upload.single("avatar"), updateProfile );
 

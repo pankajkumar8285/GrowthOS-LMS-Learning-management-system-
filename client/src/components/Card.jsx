@@ -20,7 +20,7 @@ function Card({
     <div
       key={id}
       className="w-60 sm:w-[260px] md:w-[280px] shrink-0 group bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-md
-                 transition-all duration-500 hover:shadow-xl hover:-translate-y-2 cursor-pointer"
+                 transition-all duration-500 hover:shadow-xl hover:-translate-y-2"
     >
       <div className="relative overflow-hidden">
         <img

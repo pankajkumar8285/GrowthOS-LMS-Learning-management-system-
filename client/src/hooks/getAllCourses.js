@@ -15,7 +15,7 @@ const getAllCourses = () => {
           { withCredentials: true }
         );
 
-        dispatch(setCourses(result.data.data)); // ✅ array
+        dispatch(setCourses(result.data.data)); 
       } catch (error) {
         dispatch(setCourses([]));
       }

@@ -38,7 +38,7 @@ function ViewCourse() {
           comment,
           courseId,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
       setLoading(false);
       toast.success("Review Added");
@@ -58,7 +58,7 @@ function ViewCourse() {
       const orderData = await axios.post(
         `${serverUrl}/order/razorpay-order`,
         { userId, courseId },
-        { withCredentials: true }
+        { withCredentials: true },
       );
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -78,14 +78,14 @@ function ViewCourse() {
                 userId,
                 courseId,
               },
-              { withCredentials: true }
+              { withCredentials: true },
             );
 
             setIsEnrolled(true);
             toast.success("Enrollment successful");
           } catch (error) {
             toast.error(
-              error.response?.data?.message || "Payment verification failed"
+              error.response?.data?.message || "Payment verification failed",
             );
           }
         },
@@ -113,7 +113,7 @@ function ViewCourse() {
           const result = await axios.post(
             `${serverUrl}/course/creator`,
             { userId: selectedCourse.creator },
-            { withCredentials: true }
+            { withCredentials: true },
           );
           setSelectedCreator(result.data.data);
         }
@@ -129,7 +129,7 @@ function ViewCourse() {
     if (Array.isArray(courseData) && selectedCreator?._id) {
       const creatorCourse = courseData.filter(
         (course) =>
-          course.creator === selectedCreator._id && course._id !== courseId
+          course.creator === selectedCreator._id && course._id !== courseId,
       );
       setCreatorCourses(creatorCourse);
     }
@@ -163,11 +163,9 @@ function ViewCourse() {
   const totalReviews = selectedCourse?.reviews.length;
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen mt-15 bg-gray-100 p-6">
       <div className="max-w-6xl mx-auto bg-white shadow-md rounded-xl p-6 space-y-6">
-        
         <div className="flex flex-col md:flex-row gap-6">
-          
           <div className="w-full md:w-1/2">
             <FaArrowLeftLong
               onClick={() => navigate(-1)}
@@ -278,11 +276,28 @@ function ViewCourse() {
           <div className="bg-white w-full md:w-3/5 p-6 rounded-2xl shadow-lg border border-gray-200">
             <div className="aspect-video w-full rounded-lg overflow-hidden mb-4 bg-black flex items-center justify-center">
               {selectedLecture?.videoUrl ? (
-                <video
-                  src={selectedLecture?.videoUrl}
-                  controls
-                  className="w-full h-full object-cover"
-                />
+                (() => {
+                  const isYoutube =
+                    selectedLecture.videoUrl.includes("youtube.com") ||
+                    selectedLecture.videoUrl.includes("youtu.be");
+
+                  return isYoutube ? (
+                    <iframe
+                      src={selectedLecture.videoUrl}
+                      className="w-full h-full"
+                      title="YouTube preview"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video
+                      src={selectedLecture.videoUrl}
+                      controls
+                      className="w-full h-full object-cover"
+                    />
+                  );
+                })()
               ) : (
                 <span className="text-white text-sm">
                   Select a preview lecture to watch

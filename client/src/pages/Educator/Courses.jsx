@@ -1,4 +1,4 @@
-import React from "react";
+
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 import img from "../../assets/empty.jpg";
@@ -12,10 +12,10 @@ function Courses() {
 
   return (
     <div className="min-h-screen bg-gray-100 px-4 sm:px-6 py-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex mt-15 items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <FaArrowLeftLong
-            onClick={() => navigate("/")}
+            onClick={() => navigate(`/dashboard/:${creatorCourseData[0]?.creator?._id}`)}
             className="w-5 h-5 cursor-pointer text-gray-600 hover:text-black transition"
           />
           <h1 className="text-base sm:text-2xl font-semibold text-gray-800">

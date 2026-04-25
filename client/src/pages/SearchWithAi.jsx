@@ -16,10 +16,9 @@ function SearchWithAi() {
   const [input, setInput] = useState("");
   const [recommendations, setRecommendations] = useState([]);
   const [listening, setListening] = useState(false);
+  const [resultType, setResultType] = useState("");
 
   const startSound = new Audio(start);
-
-
 
   useEffect(() => {
     const SpeechRecognition =
@@ -63,42 +62,61 @@ function SearchWithAi() {
   };
 
   const handleRecommendation = async (query) => {
-    try {
-      const result = await axios.post(
-        `${serverUrl}/course/search`,
-        { input: query },
-        { withCredentials: true }
+  try {
+    const result = await axios.post(
+      `${serverUrl}/course/search`,
+      { input: query },
+      { withCredentials: true }
+    );
+
+    const courses = result.data.data || [];
+
+    if (courses.length > 0) {
+      setRecommendations(courses);
+      setResultType("exact");
+      speak("These are the exact courses I found");
+    } else {
+      const fallback = await axios.post(
+        `${serverUrl}/course/related-search`,
+        { input: query }
       );
 
-      setRecommendations(result.data.data || []);
-      setListening(false);
+      const related = fallback.data.data || [];
 
-      result.data.data?.length
-        ? speak("These are the top courses I found for you")
-        : speak("No courses found");
-    } catch (error) {
-      console.error(error);
-      setListening(false);
-      toast.error("Search failed");
+      if (related.length > 0) {
+        setRecommendations(related);
+        setResultType("related");
+        speak("No exact match, but here are related courses");
+      } else {
+        setRecommendations([]);
+        setResultType("none");
+        speak("Sorry, I couldn't find any courses");
+      }
     }
-  };
 
-  const calculateAvgReview = (reviews = []) => {
-  if (!Array.isArray(reviews) || reviews.length === 0) {
-    return 0;
+    setListening(false);
+  } catch (error) {
+    console.error(error);
+    setListening(false);
+    toast.error("Search failed");
   }
-
-  const total = reviews.reduce(
-    (sum, review) => sum + Number(review?.rating || 0),
-    0
-  );
-
-  return Number((total / reviews.length).toFixed(1));
 };
 
+  const calculateAvgReview = (reviews = []) => {
+    if (!Array.isArray(reviews) || reviews.length === 0) {
+      return 0;
+    }
+
+    const total = reviews.reduce(
+      (sum, review) => sum + Number(review?.rating || 0),
+      0,
+    );
+
+    return Number((total / reviews.length).toFixed(1));
+  };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-black to-gray-900 text-white flex flex-col items-center px-3 sm:px-4 py-2 sm:py-6">
+    <div className="min-h-screen mt-16 bg-gray-100 text-white flex flex-col items-center px-3 sm:px-4 py-2 sm:py-6">
       {/* Search Box */}
       <div className="bg-white shadow-xl rounded-3xl p-5 sm:p-8 w-full max-w-2xl text-center relative">
         <FaArrowLeftLong
@@ -145,7 +163,8 @@ function SearchWithAi() {
       ) : recommendations.length > 0 ? (
         <div className="w-full max-w-6xl mt-10 px-2">
           <h1 className="text-gray-400 text-center text-lg sm:text-2xl mb-6">
-            AI Search Results
+            {resultType === "exact" && "🎯 Exact Courses Found"}
+            {resultType === "related" && "🔁 Related Courses You May Like"}
           </h1>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 place-items-center">
@@ -166,9 +185,27 @@ function SearchWithAi() {
           </div>
         </div>
       ) : (
-        <h1 className="text-gray-400 text-center text-lg mt-10">
-          No Courses Found Yet
-        </h1>
+        !listening &&
+        recommendations.length === 0 && (
+          <div className="text-center mt-10">
+            <h1 className="text-gray-400 text-lg">🤖 No exact courses found</h1>
+            <p className="text-gray-500 text-sm mt-2">Try searching like:</p>
+
+            <div className="flex flex-wrap justify-center gap-2 mt-3">
+              {["Web Development", "AI", "React", "Data Science"].map(
+                (s, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleRecommendation(s)}
+                    className="px-3 py-1 bg-gray-700 rounded-full text-xs hover:bg-gray-600"
+                  >
+                    {s}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+        )
       )}
     </div>
   );

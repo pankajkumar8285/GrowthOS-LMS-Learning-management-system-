@@ -53,7 +53,7 @@ function ExperienceCard() {
                 <div key={index} className="border-b border-gray-200 pb-4">
                   
                   <div
-                    className="flex justify-between items-center cursor-pointer group"
+                    className="flex justify-between items-center group"
                     onClick={() => toggleFAQ(index)}
                   >
                     <h3 className="text-lg font-medium text-gray-800 group-hover:text-gray-600 transition-colors duration-300">

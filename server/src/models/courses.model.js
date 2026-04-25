@@ -1,42 +1,45 @@
 import mongoose from "mongoose";
 
-
 const courseSchema = new mongoose.Schema(
   {
-    title:{
+    title: {
       type: String,
       required: true,
     },
-    subTitle:{
+    subTitle: {
       type: String,
     },
-    description:{
+    description: {
       type: String,
     },
-    category:{
+    category: {
       type: String,
       required: true,
     },
-    level:{
+    level: {
       type: String,
       enum: ["Beginner", "Intermediate", "Advanced"],
     },
-    price:{
+    price: {
       type: Number,
     },
-    thumbnail:{
+    thumbnail: {
       type: String,
-      default: ""
+      default: "",
     },
-    enrolledStudents:[{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-    }],
-    lectures:[{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Lecture",
-    }],
-    creator:{
+    enrolledStudents: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    lectures: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Lecture",
+      },
+    ],
+    creator: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
@@ -44,12 +47,20 @@ const courseSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    reviews: [{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Review",
-    }],
+    testId: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Test",
+      },
+    ],
+    reviews: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Review",
+      },
+    ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Course = mongoose.model("Course", courseSchema);

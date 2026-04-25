@@ -2,12 +2,15 @@ import express from 'express'
 import cors from 'cors';
 import cookieParser from 'cookie-parser'
 
+
 // import Routes
 import { authRouter } from './routes/userAuth.route.js';
 import { userRouter } from './routes/user.route.js';
 import { courseRouter } from './routes/course.route.js';
 import { paymentRouter } from './routes/payment.route.js'
 import { reviewRouter } from './routes/review.route.js';
+import { testRouter } from './routes/test.route.js';
+import { chatRouter } from './routes/chat.route.js';
 
 
 
@@ -32,6 +35,9 @@ app.use("/api/v1/user", userRouter);
 app.use("/api/v1/course", courseRouter);
 app.use("/api/v1/order", paymentRouter);
 app.use("/api/v1/review", reviewRouter);
+app.use("/api/v1/test", testRouter);
+app.use("/api/v1/chat", chatRouter)
+app.use("/api/v1/progress", paymentRouter)
 
 
 

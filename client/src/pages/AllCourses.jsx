@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Nav from "../components/Nav";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 import ai from "../assets/ai1.png";
@@ -48,7 +47,6 @@ function AllCourses() {
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <Nav />
       <button
         className={`fixed top-20 left-4 z-10 bg-gray-100 text-black px-3 py-1 rounded-md md:hidden border border-black`}
         onClick={() => setIsSideBarOpen((prev) => !prev)}

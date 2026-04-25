@@ -16,6 +16,14 @@ import { HiOutlinePhone } from "react-icons/hi";
 import { LuLogOut } from "react-icons/lu";
 import { LuLogIn } from "react-icons/lu";
 
+function getDeviceType() {
+  return /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent,
+  )
+    ? "mobile"
+    : "desktop";
+}
+
 function Nav() {
   const { userData } = useSelector((state) => state.user);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,13 +35,22 @@ function Nav() {
   const handleLogout = async () => {
     try {
       await axios.get(`${serverUrl}/auth/logout`, { withCredentials: true });
+
+      const deviceType = getDeviceType();
+      try {
+        const sessions = JSON.parse(
+          localStorage.getItem("__active_sessions__") || "{}",
+        );
+        delete sessions[deviceType];
+        localStorage.setItem("__active_sessions__", JSON.stringify(sessions));
+      } catch (_) {}
+
       dispatch(setUserData(null));
       toast.success("Logged Out");
     } catch (err) {
       toast.error("Logout Error");
     }
   };
-
   useEffect(() => {
     const handleClick = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -65,10 +82,17 @@ function Nav() {
 
           {/* Desktop  */}
           <div className="hidden lg:flex items-center gap-6 relative">
-            {userData?.role === "educator" && (
+            {userData?.role === "educator" ? (
               <button
                 className="px-4 py-2 rounded-xl bg-black border border-gray-200 text-white shadow-md hover:opacity-80 transition cursor-pointer"
-                onClick={() => navigate("/dashboard")}
+                onClick={() => navigate(`/dashboard/${userData._id}`)}
+              >
+                Dashboard
+              </button>
+            ) : (
+              <button
+                className="px-4 py-2 rounded-xl bg-black border border-gray-200 text-white shadow-md hover:opacity-80 transition cursor-pointer"
+                onClick={() => navigate(`/student-dashboard/${userData._id}`)}
               >
                 Dashboard
               </button>
@@ -174,10 +198,18 @@ function Nav() {
 
         {/* Sidebar*/}
         <div className="flex flex-col gap-5 mt-6 px-6">
-          {userData?.role === "educator" && (
+          {userData?.role === "educator" ? (
             <div
               className="flex items-center gap-3 text-white text-lg cursor-pointer hover:text-cyan-300 transition"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigate(`/dashboard/${userData._id}`)}
+            >
+              <MdDashboard size={28} />
+              Dashboard
+            </div>
+          ) : (
+            <div
+              className="flex items-center gap-3 text-white text-lg cursor-pointer hover:text-cyan-300 transition"
+              onClick={() => navigate(`/student-dashboard/${userData._id}`)}
             >
               <MdDashboard size={28} />
               Dashboard

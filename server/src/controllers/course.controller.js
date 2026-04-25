@@ -1,10 +1,12 @@
 import { Course } from "../models/courses.model.js";
 import { Lecture } from "../models/lectures.model.js";
+import { Progress } from "../models/progress.model.js";
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asynchandler } from "../utils/asyncHandler.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import { convertYoutubeUrl } from "../utils/urlconverter.js";
 
 const createCourse = asynchandler(async (req, res) => {
   const { title, category } = req.body;
@@ -40,7 +42,7 @@ const getCreatorCourses = asynchandler(async (req, res) => {
   const userId = req.user._id;
   const courses = await Course.find({
     creator: userId,
-  });
+  }).populate("enrolledStudents", "name email avatar enrolledCourses role");
   if (!courses) {
     throw new ApiError(400, "Courses not found");
   }
@@ -76,7 +78,7 @@ const editCourse = asynchandler(async (req, res) => {
       price,
       thumbnail,
     },
-    { new: true }
+    { new: true },
   );
 
   return res.status(200).json(new ApiResponse(200, course));
@@ -84,7 +86,7 @@ const editCourse = asynchandler(async (req, res) => {
 
 const getCourseById = asynchandler(async (req, res) => {
   const { courseId } = req.params;
-  const course = await Course.findById(courseId);
+  const course = await Course.findById(courseId).populate("creator", "name");
   if (course.length === 0) {
     throw new ApiError(400, "Course is not found");
   }
@@ -107,7 +109,7 @@ const removeCourse = asynchandler(async (req, res) => {
 });
 
 const getAllCourses = asynchandler(async (req, res) => {
-  const courses = await Course.find();
+  const courses = await Course.find().populate("creator", "name");
   if (!courses) {
     throw new ApiError(400, "Error while fectching courses");
   }
@@ -160,29 +162,52 @@ const getCourseLecture = asynchandler(async (req, res) => {
 
 const editLecture = asynchandler(async (req, res) => {
   const { lectureId } = req.params;
-  const { isPreviewFree, lectureTitle } = req.body;
-
-  if (!isPreviewFree || !lectureTitle) {
-    throw new ApiError(400, "All credientials are required");
-  }
+  const { isPreviewFree, lectureTitle, videoUrl, description, notesUrl } = req.body;
 
   const lecture = await Lecture.findById(lectureId);
+
   if (!lecture) {
-    throw new ApiError(400, "Lecture is not found");
-  }
-  let videoUrl;
-  if (req.file) {
-    videoUrl = await uploadOnCloudinary(req.file?.path);
-    lecture.videoUrl = videoUrl.secure_url;
-  }
-  if (lectureTitle) {
-    lecture.lectureTitle = lectureTitle;
+    throw new ApiError(404, "Lecture not found");
   }
 
-  lecture.isPreviewFree = isPreviewFree;
+
+  if (req.files?.video && videoUrl) {
+    throw new ApiError(400, "Provide either video file or video URL, not both");
+  }
+
+  if (req.files?.video) {
+    const uploadedVideo = await uploadOnCloudinary(
+      req.files.video[0].path
+    );
+    lecture.videoUrl = uploadedVideo.secure_url;
+  } else if (videoUrl) {
+    lecture.videoUrl = videoUrl;
+  }
+
+  if (req.files?.notes) {
+    const file = await uploadOnCloudinary(req.files.notes[0].path);
+    lecture.notes = file.secure_url;
+  } else if (notesUrl) {
+    lecture.notes = notesUrl;
+  }
+
+  if (req.files?.attachment) {
+    const file = await uploadOnCloudinary(req.files.attachment[0].path);
+    lecture.attachment = file.secure_url;
+  }
+
+  if (lectureTitle) lecture.lectureTitle = lectureTitle;
+  if (description) lecture.description = description;
+
+  if (typeof isPreviewFree !== "undefined") {
+    lecture.isPreviewFree = isPreviewFree === "true";
+  }
+
   await lecture.save();
 
-  return res.status(200).json(new ApiResponse(200, lecture));
+  return res.status(200).json(
+    new ApiResponse(200, lecture, "Lecture Updated Successfully")
+  );
 });
 
 const removeLecture = asynchandler(async (req, res) => {
@@ -193,24 +218,98 @@ const removeLecture = asynchandler(async (req, res) => {
   }
   await Course.updateOne(
     { lectures: lectureId },
-    { $pull: { lectures: lectureId } }
+    { $pull: { lectures: lectureId } },
   );
 
   return res.status(200).json(new ApiResponse(200, "Lecture Removed"));
 });
 
-// get creater
+// get creator
 
-const getCreatorById = asynchandler( async(req, res) => {
+const getCreatorById = asynchandler(async (req, res) => {
   const { userId } = req.body;
 
   const user = await User.findById(userId).select("-password -refreshToken");
-  if(!user) {
+  if (!user) {
     throw new ApiError(400, "User Not found");
   }
   return res.status(200).json(new ApiResponse(200, user));
-})
+});
 
+// Lecture Progress
+
+const lectureProgress = asynchandler(async (req, res) => {
+  const userId = req.user._id;
+  let { lectureId, courseId, watchTime, duration, completed } = req.body;
+
+  if (!lectureId || !courseId) {
+    throw new ApiError(400, "LectureId and CourseId are required");
+  }
+
+  watchTime = Number(watchTime);
+
+  if (isNaN(watchTime) || watchTime < 0) {
+    watchTime = 0; 
+  }
+
+  const existingProgress = await Progress.findOne({ userId, lectureId });
+
+  let updatedWatchTime = watchTime;
+
+  if (existingProgress) {
+    updatedWatchTime = existingProgress.watchTime + watchTime;
+  }
+
+  const progress = await Progress.findOneAndUpdate(
+    { userId, lectureId },
+    {
+      courseId,
+      duration,
+      watchTime: updatedWatchTime,
+      ...(typeof completed === "boolean" && { completed }),
+    },
+    { upsert: true, new: true },
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, progress, "Progress updated successfully"));
+});
+
+const getLectureProgress = asynchandler(async (req, res) => {
+  const userId = req.user._id;
+  const { courseId } = req.params;
+
+  if (!courseId) {
+    throw new ApiError(400, "CourseId is required");
+  }
+
+  const progress = await Progress.find({ userId, courseId })
+    .select("lectureId watchTime completed")
+    .lean();
+
+  const totalLectures = await Lecture.countDocuments({ courseId });
+
+  const completedLectures = progress.filter((p) => p.completed).length;
+
+  const progressPercent =
+    totalLectures === 0
+      ? 0
+      : Math.round((completedLectures / totalLectures) * 100);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        progress,
+        totalLectures,
+        completedLectures,
+        progressPercent,
+      },
+      "Progress fetched successfully",
+    ),
+  );
+});
 
 export {
   createCourse,
@@ -225,4 +324,6 @@ export {
   editLecture,
   removeLecture,
   getCreatorById,
+  lectureProgress,
+  getLectureProgress,
 };
