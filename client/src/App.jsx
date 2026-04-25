@@ -27,9 +27,19 @@ import ScrollToTop from "./components/ScrollToTop";
 import ViewLectures from "./pages/ViewLectures";
 import MyEnrolledCourses from "./pages/MyEnrolledCourses";
 import SearchWithAi from "./pages/SearchWithAi";
+import { setUserData } from "./redux/userSlice";
+import { useEffect } from "react";
+import axios from "axios";
 
 export const serverUrl = "http://localhost:5500/api/v1";
 function App() {
+  useEffect(() => {
+    axios
+      .get(`${serverUrl}/auth/me`, { withCredentials: true })
+      .then((res) => dispatch(setUserData(res.data.data.user)))
+      .catch(() => {});
+  }, []);
+
   useCurrentUser();
   getAllReviews();
   getAllUsers();

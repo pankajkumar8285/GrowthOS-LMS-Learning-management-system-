@@ -5,10 +5,12 @@ const userSlice = createSlice({
     initialState: {
         userData: null,
         users: [],
+        isAuthenticated: false
     },
     reducers: {
         setUserData: (state, action) => {
             state.userData = action.payload
+            state.isAuthenticated = true;
         },
         setUsers: (state, action) => {
             state.users = action.payload

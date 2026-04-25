@@ -19,23 +19,24 @@ function Login() {
   const dispatch = useDispatch()
 
   const handleSignin = async () => {
-    setLoading(true);
-    try {
-      const result = await axios.post(
-        `${serverUrl}/auth/signin`,
-        { email, password },
-        { withCredentials: true }
-      );
-      dispatch(setUserData(result.data));
-      setLoading(false);
-      navigate("/");
-      toast.success("Login successfully");
-    } catch (error) {
-      console.log(error);
-      setLoading(false);
-      toast.error(error.response.data.message);
-    }
-  };
+  setLoading(true);
+  try {
+    const result = await axios.post(
+      `${serverUrl}/auth/signin`,
+      { email, password },
+      { withCredentials: true }
+    );
+    dispatch(setUserData(result.data.data.user));
+    navigate("/");
+    toast.success("Login successfully");
+  } catch (error) {
+    toast.error(error?.response?.data?.message || "Login failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
   return (
     <div className="bg-[#dddbdb] w-screen h-screen flex items-center justify-center">
       <form

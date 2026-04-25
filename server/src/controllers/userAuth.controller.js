@@ -3,7 +3,11 @@ import { ApiError } from "../utils/ApiError.js";
 import { asynchandler } from "../utils/asyncHandler.js";
 import validator from "validator";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { sendAutoReplyMail, sendContactMail, sendMail } from "../config/sendMail.js";
+import {
+  sendAutoReplyMail,
+  sendContactMail,
+  sendMail,
+} from "../config/sendMail.js";
 import bcrypt from "bcryptjs";
 
 const generateAccessAndRefreshToken = async (userId) => {
@@ -91,7 +95,19 @@ const SignIn = asynchandler(async (req, res) => {
     .status(200)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
-    .json(new ApiResponse(200, loggedInUser, "User login successfully"));
+    .json(
+      new ApiResponse(
+        200,
+        { token: accessToken, user: loggedInUser },
+        "User login successfully"
+      )
+    );
+});
+
+const getMe = asynchandler(async (req, res) => {
+  res
+    .status(200)
+    .json(new ApiResponse(200, { user: req.user }, "User fetched"));
 });
 
 const logOut = asynchandler(async (req, res) => {
@@ -231,13 +247,14 @@ const contactForm = asynchandler(async (req, res) => {
   }
 
   await sendContactMail(name, email, message);
-  await sendAutoReplyMail(name, email)
+  await sendAutoReplyMail(name, email);
   return res.status(200).json(new ApiResponse(200, "Mail send Successfully"));
 });
 
 export {
   signUp,
   SignIn,
+  getMe,
   logOut,
   sendOTP,
   verifyOtp,

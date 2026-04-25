@@ -13,14 +13,13 @@ const MobileAppCard = () => {
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between px-6 lg:px-14 py-16 lg:py-20">
           <div className="max-w-xl text-center lg:text-left">
             <span className="inline-block mb-3 px-4 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">
-              📱 Eduma Mobile App
+              📱 GrowthOS Mobile App
             </span>
 
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight mb-6">
               Online learning <br />
               <span className="text-blue-600">in your fingertips</span>
             </h2>
-
             <p className="text-gray-600 text-lg mb-8">
               Learn anytime, anywhere with expert-led courses, AI guidance, and
               interactive content — all from your mobile device.

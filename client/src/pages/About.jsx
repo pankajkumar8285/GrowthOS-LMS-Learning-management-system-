@@ -28,7 +28,7 @@ const About = () => {
 
           <button
             className="group mt-5 w-fit flex items-center gap-2 rounded-[10px] font-light cursor-pointer border-2 border-gray-800 bg-gray-800 px-5 py-2.5 text-[18px] text-white transition-all hover:bg-white hover:text-black"
-            onClick={() => navigate("/courses")}
+            onClick={() => navigate("/allcourses")}
           >
             Start Learning
           </button>
