@@ -35,6 +35,8 @@ function Nav() {
   const handleLogout = async () => {
     try {
       await axios.get(`${serverUrl}/auth/logout`, { withCredentials: true });
+      localStorage.removeItem("token");
+      localStorage.removeItem("userData");
 
       const deviceType = getDeviceType();
       try {
@@ -85,14 +87,22 @@ function Nav() {
             {userData?.role === "educator" ? (
               <button
                 className="px-4 py-2 rounded-xl bg-black border border-gray-200 text-white shadow-md hover:opacity-80 transition cursor-pointer"
-                onClick={() => navigate(`/dashboard/${userData._id}`)}
+                onClick={() =>
+                  userData
+                    ? navigate(`/dashboard/${userData._id}`)
+                    : navigate("/login")
+                }
               >
                 Dashboard
               </button>
             ) : (
               <button
                 className="px-4 py-2 rounded-xl bg-black border border-gray-200 text-white shadow-md hover:opacity-80 transition cursor-pointer"
-                onClick={() => navigate(`/student-dashboard/${userData._id}`)}
+                onClick={() =>
+                  userData
+                    ? navigate(`/student-dashboard/${userData._id}`)
+                    : navigate("/login")
+                }
               >
                 Dashboard
               </button>
@@ -201,7 +211,11 @@ function Nav() {
           {userData?.role === "educator" ? (
             <div
               className="flex items-center gap-3 text-white text-lg cursor-pointer hover:text-cyan-300 transition"
-              onClick={() => navigate(`/dashboard/${userData._id}`)}
+              onClick={() =>
+                userData
+                  ? navigate(`/dashboard/${userData._id}`)
+                  : navigate("/login")
+              }
             >
               <MdDashboard size={28} />
               Dashboard
@@ -209,7 +223,11 @@ function Nav() {
           ) : (
             <div
               className="flex items-center gap-3 text-white text-lg cursor-pointer hover:text-cyan-300 transition"
-              onClick={() => navigate(`/student-dashboard/${userData._id}`)}
+              onClick={() =>
+                userData
+                  ? navigate(`/student-dashboard/${userData._id}`)
+                  : navigate("/login")
+              }
             >
               <MdDashboard size={28} />
               Dashboard

@@ -4,7 +4,7 @@ export default function GlobalAIChat({ location }) {
   const pathname = location.pathname.toLowerCase();
 
 
-  const RESTRICTED_ROUTES = ["test", "exam", "quiz", "attempt", "result"];
+  const RESTRICTED_ROUTES = ["test", "exam", "quiz", "attempt", "result", "login", "signup", "admin", "analytics"];
 
   const shouldHide = RESTRICTED_ROUTES.some((route) =>
     pathname.includes(route)

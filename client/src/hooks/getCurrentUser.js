@@ -3,23 +3,32 @@ import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 import { serverUrl } from "../App";
+import { useLocation } from "react-router-dom";
 
 export default function useCurrentUser() {
   const dispatch = useDispatch();
+  const location = useLocation();
 
   useEffect(() => {
+    const isAdminRoute = location.pathname.startsWith("/admin");
+    const publicRoutes = ["/login", "/signup", "/admin/login"];
+
+    // ✅ DO NOT CALL API ON PUBLIC PAGES
+    if (isAdminRoute || publicRoutes.includes(location.pathname)) return;
+
     const fetchUser = async () => {
       try {
-        const result = await axios.get(`${serverUrl}/user/get-currentuser`, {
-          withCredentials: true,
-        });
+        const res = await axios.get(
+          `${serverUrl}/user/get-currentuser`,
+          { withCredentials: true }
+        );
 
-        dispatch(setUserData(result.data.data));
+        dispatch(setUserData(res.data.data));
       } catch (error) {
         dispatch(setUserData(null));
       }
     };
 
     fetchUser();
-  }, []);
+  }, [location.pathname, dispatch]);
 }

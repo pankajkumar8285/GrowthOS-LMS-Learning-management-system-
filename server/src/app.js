@@ -11,6 +11,7 @@ import { paymentRouter } from './routes/payment.route.js'
 import { reviewRouter } from './routes/review.route.js';
 import { testRouter } from './routes/test.route.js';
 import { chatRouter } from './routes/chat.route.js';
+import { adminRouter } from './routes/admin.router.js';
 
 
 
@@ -36,7 +37,8 @@ app.use("/api/v1/course", courseRouter);
 app.use("/api/v1/order", paymentRouter);
 app.use("/api/v1/review", reviewRouter);
 app.use("/api/v1/test", testRouter);
-app.use("/api/v1/chat", chatRouter)
+app.use("/api/v1/chat", chatRouter);
+app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/progress", paymentRouter)
 
 

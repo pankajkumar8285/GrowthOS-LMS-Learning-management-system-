@@ -3,7 +3,6 @@ import Home from "./pages/Home";
 import SignUp from "./pages/SignUp";
 import Login from "./pages/Login";
 import { ToastContainer } from "react-toastify";
-import useCurrentUser from "./hooks/getCurrentUser";
 import getAllReviews from "./hooks/getAllReviews";
 import Profile from "./pages/Profile";
 import { useSelector } from "react-redux";
@@ -45,20 +44,36 @@ import useContentProtection from "./hooks/useContentProtection";
 import getTest from "./hooks/getTest";
 import getProgress from "./hooks/getProgress";
 import GlobalAIChat from "./pages/ChatBoat/GlobalAIChat";
+import AdminLogin from "./pages/Admin/AdminLogin";
+import AdminLayout from "./pages/Admin/AdminLayout";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
+import Students from "./pages/Admin/Students";
+import Educators from "./pages/Admin/Educators";
+import CoursesPage from "./pages/Admin/CoursesPage";
+import Analytics from "./pages/Admin/Analytics";
 
 export const serverUrl = "http://localhost:5500/api/v1";
 function App() {
   const dispatch = useDispatch();
   const location = useLocation();
 
-  useEffect(() => {
-    axios
-      .get(`${serverUrl}/auth/me`, { withCredentials: true })
-      .then((res) => dispatch(setUserData(res.data.data.user)))
-      .catch(() => {});
-  }, [dispatch]);
+useEffect(() => {
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  const publicRoutes = ["/login", "/signup", "/admin/login"];
 
-  useCurrentUser();
+  if (isAdminRoute || publicRoutes.includes(location.pathname)) {
+    return;
+  }
+
+  axios
+    .get(`${serverUrl}/auth/me`, { withCredentials: true })
+    .then((res) => dispatch(setUserData(res.data.data.user)))
+    .catch(() => {
+      dispatch(setUserData(null));
+    });
+
+}, [location.pathname]);
+
   getAllReviews();
   getAllUsers();
   getCreatorCourse();
@@ -81,6 +96,14 @@ function App() {
         />
         <Route path="/forget" element={<ForgetPassword />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="students" element={<Students />} />
+          <Route path="educators" element={<Educators />} />
+          <Route path="courses" element={<CoursesPage />} />
+          <Route path="analytics" element={<Analytics />} />
+        </Route>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
