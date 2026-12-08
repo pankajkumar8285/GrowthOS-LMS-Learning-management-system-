@@ -56,13 +56,9 @@ export default function LMSChatWidget(props) {
         className={[
           "fixed z-[9998] flex flex-col overflow-hidden",
           "transition-all duration-300 ease-out",
-          // Desktop: anchored from bottom so top is never cut
           "md:bottom-24 md:right-6 md:w-[400px] md:h-[600px] md:max-h-[calc(100dvh-112px)] md:rounded-2xl",
-          // Tablet
           "sm:max-md:bottom-20 sm:max-md:right-4 sm:max-md:w-[360px] sm:max-md:h-[560px] sm:max-md:max-h-[calc(100dvh-100px)] sm:max-md:rounded-2xl",
-          // Mobile fullscreen
           "max-sm:inset-0 max-sm:w-full max-sm:h-[100dvh] max-sm:rounded-none",
-          // Dark glass
           "bg-[#0d0e14] border border-white/[0.07]",
           "shadow-[0_40px_100px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)]",
           isOpen

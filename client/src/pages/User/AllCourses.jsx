@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
-import ai from "../assets/ai1.png";
+import ai from "../../assets/ai1.png";
 import { useSelector } from "react-redux";
-import Card from "../components/Card";
+import Card from "../../components/Card";
 
 function AllCourses() {
   const navigate = useNavigate();

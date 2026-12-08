@@ -59,7 +59,6 @@ export default function WelcomeScreen({ onSend, context = {}, disabled }) {
         </div>
       )}
 
-      {/* Quick action chips */}
       <div className="flex flex-wrap gap-2 justify-center">
         {ACTIONS.map(({ icon, label, prompt }) => (
           <button

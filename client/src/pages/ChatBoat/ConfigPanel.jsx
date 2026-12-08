@@ -31,10 +31,10 @@ export default function ConfigPanel({ context, onSave, onClose }) {
         </button>
       </div>
 
-      {/* Scrollable form */}
+      
       <div className="flex-1 overflow-y-auto lms-scroll px-4 py-4 flex flex-col gap-4">
 
-        {/* Course + Lecture */}
+        
         {[
           { key: "courseName",   label: "Course",   placeholder: "e.g. React Mastery" },
           { key: "lectureTitle", label: "Lecture",  placeholder: "e.g. useEffect Hook" },
@@ -84,7 +84,7 @@ export default function ConfigPanel({ context, onSave, onClose }) {
           />
         </div>
 
-        {/* Quick presets */}
+        
         <div>
           <label className="block text-[10px] font-semibold text-white/25 uppercase tracking-widest mb-2">Quick Presets</label>
           <div className="grid grid-cols-2 gap-2">
@@ -101,7 +101,7 @@ export default function ConfigPanel({ context, onSave, onClose }) {
           </div>
         </div>
 
-        {/* Tip */}
+        
         <div className="bg-violet-500/[0.07] border border-violet-500/15 rounded-xl px-3.5 py-2.5 text-[11px] text-violet-300/60 leading-relaxed">
           💡 Context auto-fills when you open a lecture page in your LMS.
         </div>

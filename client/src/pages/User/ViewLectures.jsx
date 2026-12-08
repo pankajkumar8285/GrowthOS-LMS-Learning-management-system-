@@ -3,15 +3,15 @@ import ReactPlayer from "react-player";
 import React, { useState, useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { serverUrl } from "../App";
+import { serverUrl } from "../../App";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { FaPlayCircle } from "react-icons/fa";
 import { BsFillPersonVcardFill } from "react-icons/bs";
 import { MdCollectionsBookmark } from "react-icons/md";
 import { FaRegCircleCheck } from "react-icons/fa6";
-import LectureTabs from "../components/LectureTabs";
-import useContentProtection from "../hooks/useContentProtection";
-import useGetProgress from "../hooks/getProgress";
+import LectureTabs from "../../components/LectureTabs";
+import useContentProtection from "../../hooks/useContentProtection";
+import useGetProgress from "../../hooks/getProgress";
 
 function ViewLectures() {
   useContentProtection(); // Custom hook to prevent content copying and downloading

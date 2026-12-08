@@ -5,20 +5,36 @@ import { serverUrl } from "../App";
 import { setTestData } from "../redux/testSlice";
 
 const getTest = (testId) => {
+
   const dispatch = useDispatch();
+
   useEffect(() => {
+
     if (!testId) return;
+
     const getTestData = async () => {
+
       try {
-        const result = await axios.get(`${serverUrl}/test/${testId}`, {
-          withCredentials: true,
-        });
-        dispatch(setTestData(result.data));
+
+        const result = await axios.get(
+          `${serverUrl}/test/${testId}`,
+          {
+            withCredentials: true,
+          }
+        );
+
+        dispatch(setTestData(result.data.data));
+
       } catch (error) {
+
+        console.log(error);
+
         dispatch(setTestData(null));
       }
     };
+
     getTestData();
+
   }, [dispatch, testId]);
 };
 

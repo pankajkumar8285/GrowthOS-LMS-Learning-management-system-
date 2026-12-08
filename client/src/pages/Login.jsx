@@ -10,7 +10,7 @@ import { ClipLoader } from "react-spinners";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 
-// ── Device helpers 
+
 function getDeviceType() {
   return /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
     navigator.userAgent,
@@ -66,7 +66,6 @@ function Login() {
       const deviceType = getDeviceType();
       const deviceId = getDeviceId(); 
 
-      //  2-device check 
       const sessions = getSessions();
       const slotOccupant = sessions[deviceType];
 
@@ -80,7 +79,6 @@ function Login() {
         return; 
       }
 
-      //  All clear: save session and proceed 
       saveSession(deviceType, deviceId, user._id);
       dispatch(setUserData(user));
       navigate("/");

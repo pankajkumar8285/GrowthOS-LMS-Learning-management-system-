@@ -33,7 +33,7 @@ const ChatInput = forwardRef(function ChatInput({ onSend, disabled }, ref) {
 
   return (
     <div className="flex-shrink-0 border-t border-white/[0.05] bg-[#0d0f16] px-3 pt-2.5 pb-3">
-      {/* Textarea row */}
+    
       <div className={`flex items-end gap-2 rounded-xl px-3 py-2 border transition-all duration-200 ${
         hasText
           ? "bg-[#1c1f2e] border-violet-500/40 shadow-[0_0_0_3px_rgba(139,92,246,0.08)]"

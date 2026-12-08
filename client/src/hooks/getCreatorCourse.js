@@ -1,33 +1,38 @@
-import axios from "axios";
 import { useEffect } from "react";
-import { serverUrl } from "../App";
-import { useDispatch, useSelector } from "react-redux";
-import { setCreatorCourseData } from "../redux/courseSlice";
+import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
+import axios from "axios";
+import { setCreatorCourseData } from "../redux/courseSlice";
+import { serverUrl } from "../App";
 
-const getCreatorCourse = () => {
+export default function getCreatorCourse(authLoading, userData) {
   const dispatch = useDispatch();
-  const { userData } = useSelector((state) => state.user);
 
   useEffect(() => {
-    const creatorCourses = async () => {
+    if (authLoading) return;
+
+    if (!userData || userData.role !== "educator") {
+      dispatch(setCreatorCourseData([]));
+      return;
+    }
+
+    const fetchCourses = async () => {
       try {
         const result = await axios.get(
           `${serverUrl}/course/creatorcourse`,
           { withCredentials: true }
         );
 
-       
         dispatch(setCreatorCourseData(result.data.data));
       } catch (error) {
-        toast.error(error?.response?.data?.message || "Something went wrong");
+        if (error.response?.status !== 401) {
+          toast.error(
+            error.response?.data?.message || "Something went wrong"
+          );
+        }
       }
     };
 
-    if (userData) {
-      creatorCourses();
-    }
-  }, [dispatch, userData]);
-};
-
-export default getCreatorCourse;
+    fetchCourses();
+  }, [authLoading, userData, dispatch]);
+}

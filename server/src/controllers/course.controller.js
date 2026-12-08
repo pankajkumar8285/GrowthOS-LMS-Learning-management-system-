@@ -7,6 +7,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { asynchandler } from "../utils/asyncHandler.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { convertYoutubeUrl } from "../utils/urlconverter.js";
+import mongoose from "mongoose";
 
 const createCourse = asynchandler(async (req, res) => {
   const { title, category } = req.body;
@@ -280,17 +281,33 @@ const getLectureProgress = asynchandler(async (req, res) => {
   const userId = req.user._id;
   const { courseId } = req.params;
 
-  if (!courseId) {
-    throw new ApiError(400, "CourseId is required");
+  
+  if (
+    !courseId ||
+    courseId === "undefined" ||
+    !mongoose.Types.ObjectId.isValid(courseId)
+  ) {
+    throw new ApiError(400, "Invalid or missing Course ID");
   }
 
-  const progress = await Progress.find({ userId, courseId })
+  const course = await Course.findById(courseId).select("_id lectures");
+
+  if (!course) {
+    throw new ApiError(404, "Course not found");
+  }
+
+  const progress = await Progress.find({
+    userId,
+    courseId,
+  })
     .select("lectureId watchTime completed")
     .lean();
 
-  const totalLectures = await Lecture.countDocuments({ courseId });
+  const totalLectures = course.lectures.length;
 
-  const completedLectures = progress.filter((p) => p.completed).length;
+  const completedLectures = progress.filter(
+    (p) => p.completed
+  ).length;
 
   const progressPercent =
     totalLectures === 0
@@ -306,11 +323,10 @@ const getLectureProgress = asynchandler(async (req, res) => {
         completedLectures,
         progressPercent,
       },
-      "Progress fetched successfully",
-    ),
+      "Progress fetched successfully"
+    )
   );
 });
-
 export {
   createCourse,
   getPublishedCourses,

@@ -20,24 +20,22 @@ const fileFilter = (req, file, cb) => {
   const allowedMimeTypes = [
     "application/pdf",
 
-    // video
+  
     "video/mp4",
     "video/webm",
 
-    // images
+    
     "image/jpeg",
     "image/png",
     "image/jpg",
 
-    // documents (ADD THESE)
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // DOCX
-    "application/msword", // DOC
+  
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document", 
+    "application/msword",
     "text/plain",
 
-    // csv
     "text/csv",
 
-    // excel
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   ];
 

@@ -2,10 +2,14 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { serverUrl } from "../../App";
 import { useNavigate, useParams } from "react-router-dom";
+import getTest from "../../hooks/getTest";
 
 export default function TestDetails() {
   const { testId } = useParams();
   const navigate = useNavigate();
+
+  //user defined hooks to fetch data and set in redux store
+  getTest(testId);
 
   const [test, setTest] = useState(null);
   const [loading, setLoading] = useState(true);

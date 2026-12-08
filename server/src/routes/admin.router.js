@@ -15,7 +15,8 @@ import {
   getUserGrowth,
   adminLogin,
   adminLogout,
-  getAllCourses
+  getAllCourses,
+  getAdminMe
 } from "../controllers/admin.controller.js";
 
 import { adminAuth } from "../middlewares/adminauth.middleware.js";
@@ -26,6 +27,7 @@ const adminRouter = express.Router();
 
 adminRouter.post("/login",adminLogin);
 adminRouter.post("/logout",adminLogout);
+adminRouter.get("/me",adminAuth, getAdminMe);
 
 /* STUDENTS */
 adminRouter.get("/students", adminAuth, getAllStudents);

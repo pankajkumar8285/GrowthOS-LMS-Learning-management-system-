@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaArrowLeftLong } from "react-icons/fa6";
-import ai from "../assets/ai1.png";
+import ai from "../../assets/ai1.png";
 import { RiMicAiFill } from "react-icons/ri";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "axios";
-import { serverUrl } from "../App";
-import start from "../assets/start.mp3";
-import Card from "../components/Card";
+import { serverUrl } from "../../App";
+import start from "../../assets/start.mp3";
+import Card from "../../components/Card";
 
 function SearchWithAi() {
   const navigate = useNavigate();

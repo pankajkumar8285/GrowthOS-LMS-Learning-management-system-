@@ -7,9 +7,7 @@ import {
 } from "recharts";
 import jsPDF from "jspdf";
 
-/* ─────────────────────────────────────────
-   FONT LOADER  (injected once)
-───────────────────────────────────────── */
+
 const FontLoader = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');

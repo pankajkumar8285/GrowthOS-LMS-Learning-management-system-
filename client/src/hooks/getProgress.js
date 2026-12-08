@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { serverUrl } from "../App";
 import { setProgressData } from "../redux/progressSlice";
 
-const useGetProgress = (courseId) => {
+const getProgress = (courseId) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -27,4 +27,4 @@ const useGetProgress = (courseId) => {
   }, [courseId, dispatch]);
 };
 
-export default useGetProgress;
+export default getProgress;

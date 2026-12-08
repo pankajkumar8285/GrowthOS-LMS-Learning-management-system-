@@ -51,7 +51,6 @@ export const adminLogin = async (req, res) => {
   }
 };
 
-
 export const adminLogout = async (req, res) => {
   try {
     res.clearCookie("adminToken", {
@@ -68,10 +67,13 @@ export const adminLogout = async (req, res) => {
   }
 };
 
-
-/* =========================
-   🧑‍🎓 STUDENT CONTROL
-========================= */
+export const getAdminMe = async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    admin: req.admin,
+    message: "Admin fetched successfully",
+  });
+};
 
 // Get all students
 export const getAllStudents = async (req, res) => {
@@ -141,8 +143,6 @@ export const deleteStudent = async (req, res) => {
   }
 };
 
-
-
 // Student enrolled courses
 export const studentCourses = async (req, res) => {
   try {
@@ -171,10 +171,6 @@ export const studentCourses = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
-/* =========================
-   👨‍🏫 EDUCATOR CONTROL
-========================= */
 
 // Get all educators
 export const getAllEducators = async (req, res) => {
@@ -240,12 +236,6 @@ export const deleteEducator = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
-
-
-/* =========================
-   📚 COURSE CONTROL
-========================= */
 
 // Create course
 export const createCourse = async (req, res) => {
@@ -359,8 +349,6 @@ export const getAllCourses = async (req, res) => {
   }
 };
 
-
-
 // dashboard 
 export const getDashboardStats = async (req, res) => {
   try {
@@ -460,7 +448,6 @@ export const getPopularCourses = async (req, res) => {
   }
 };
 
-
 export const getTopEducators = async (req, res) => {
   try {
     const educators = await User.find({ role: "educator" })
@@ -489,8 +476,6 @@ export const getTopEducators = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
-
 
 export const getUserGrowth = async (req, res) => {
   try {
@@ -525,8 +510,3 @@ export const getUserGrowth = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
-
-
-
-
