@@ -1,7 +1,7 @@
 import React from "react";
 import { FaStar } from "react-icons/fa";
 import { HiOutlineUser, HiOutlineClock } from "react-icons/hi";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 function Card({
   thumbnail,
@@ -14,7 +14,6 @@ function Card({
   lectures,
   avgRating,
 }) {
-  const navigate = useNavigate();
 
   return (
     <div
@@ -25,7 +24,9 @@ function Card({
       <div className="relative overflow-hidden">
         <img
           src={thumbnail}
-          alt={title}
+          alt={title || "Course thumbnail"}
+          loading="lazy"
+          decoding="async"
           className="w-full h-36 object-cover transition-all duration-500 group-hover:scale-110"
         />
         <span className="absolute top-3 left-3 bg-white text-gray-800 px-3 py-1 rounded-full text-xs font-semibold shadow-md">
@@ -61,15 +62,15 @@ function Card({
 
         <div className="flex items-center justify-between border-t border-gray-400 pt-3">
           <span className="text-blue-600 font-bold text-lg">
-            ₹{price.toLocaleString()}
+            ₹{Number(price || 0).toLocaleString("en-IN")}
           </span>
 
-          <button
-            className="px-3 py-1 text-xs rounded-md bg-gray-800 hover:bg-gray-600 text-white cursor-pointer shadow-md md:scale-0 md:group-hover:scale-100 transition"
-            onClick={() => navigate(`/viewcourse/${id}`)}
+          <Link
+            className="px-3 py-1 text-xs rounded-md bg-gray-800 hover:bg-gray-600 text-white cursor-pointer shadow-md  transition"
+            to={`/viewcourse/${id}`}
           >
             View
-          </button>
+          </Link>
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@ import Card from "../../components/Card";
 
 function AllCourses() {
   const navigate = useNavigate();
-  const { courseData } = useSelector((state) => state.course);
+  const { courseData, publishedStatus } = useSelector((state) => state.course);
   const [category, setCategory] = useState([]);
   const [filterCourses, setFilterCourses] = useState([]);
   const [isSideBarOpen, setIsSideBarOpen] = useState(false);
@@ -196,11 +196,18 @@ function AllCourses() {
       </aside>
 
       <main className="w-full transition-all duration-300 py-[130px] md:pl-[300px] px-2.5">
-        <h2 className="font-semibold text-3xl text-gray-800 mb-6 text-center md:text-left">
+        <h1 className="font-semibold text-3xl text-gray-800 mb-6 text-center md:text-left">
           All Courses
-        </h2>
+        </h1>
 
         <div className="flex flex-wrap gap-6 justify-center md:justify-start">
+          {publishedStatus === "loading" && <p>Loading courses…</p>}
+          {publishedStatus === "error" && (
+            <p>Unable to load courses. Please refresh.</p>
+          )}
+          {publishedStatus === "success" && !filterCourses?.length && (
+            <p>No courses found.</p>
+          )}
           {filterCourses?.map((course) => (
             <Card
               key={course._id}
@@ -210,7 +217,11 @@ function AllCourses() {
               price={course.price}
               subTitle={course.subTitle}
               id={course._id}
-              enrolledStudents={course.enrolledStudents?.length}
+              enrolledStudents={
+                course.enrolledStudentCount ??
+                course.enrolledStudents?.length ??
+                0
+              }
               lectures={course.lectures?.length}
               avgRating={calculateAvgReview(course?.reviews)}
             />

@@ -9,7 +9,14 @@ import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { convertYoutubeUrl } from "../utils/urlconverter.js";
 import mongoose from "mongoose";
 
+const owns = (course, user) => String(course.creator?._id || course.creator) === String(user?._id);
+const requireOwner = (course, user) => { if (!course) throw new ApiError(404, "Course not found"); if (!owns(course,user)) throw new ApiError(403,"Forbidden"); };
+const publicCourses = async (filter = {}) => {
+ const courses = await Course.find({...filter,isPublished:true}).select("title subTitle description category level price thumbnail creator isPublished lectures reviews updatedAt enrolledStudents").populate("lectures", "lectureTitle lectureType isPreviewFree videoUrl").populate("reviews", "rating").lean();
+ return courses.map(c => ({...c, enrolledStudents: undefined, enrolledStudentCount: c.enrolledStudents?.length || 0, lectures: c.lectures.map(l => ({...l, videoUrl: l.isPreviewFree ? l.videoUrl : undefined}))}));
+};
 const createCourse = asynchandler(async (req, res) => {
+  if (req.user.role !== "educator") throw new ApiError(403,"Educator required");
   const { title, category } = req.body;
 
   if (!title || !category) {
@@ -29,9 +36,7 @@ const createCourse = asynchandler(async (req, res) => {
 });
 
 const getPublishedCourses = asynchandler(async (req, res) => {
-  const courses = await Course.find({
-    isPublished: true,
-  }).populate("lectures reviews");
+  const courses = await publicCourses();
   if (!courses) {
     throw new ApiError(400, "Courses not found");
   }
@@ -61,6 +66,7 @@ const editCourse = asynchandler(async (req, res) => {
     throw new ApiError(400, "Course not found");
   }
 
+  requireOwner(course, req.user);
   let thumbnail = course.thumbnail;
   if (req.file) {
     const uploaded = await uploadOnCloudinary(req.file.path);
@@ -87,8 +93,9 @@ const editCourse = asynchandler(async (req, res) => {
 
 const getCourseById = asynchandler(async (req, res) => {
   const { courseId } = req.params;
-  const course = await Course.findById(courseId).populate("creator", "name");
-  if (course.length === 0) {
+  const course = await Course.findById(courseId).select("-enrolledStudents -testId").populate("creator", "name");
+  if (course && !course.isPublished && !owns(course,req.user)) throw new ApiError(404,"Course not found");
+  if (!course) {
     throw new ApiError(400, "Course is not found");
   }
 
@@ -98,10 +105,11 @@ const getCourseById = asynchandler(async (req, res) => {
 const removeCourse = asynchandler(async (req, res) => {
   const { courseId } = req.params;
   const course = await Course.findById(courseId);
-  if (course.length === 0) {
+  if (!course) {
     throw new ApiError(400, "Course is not found");
   }
 
+  requireOwner(course, req.user);
   await Course.findByIdAndDelete(courseId, { new: true });
 
   return res
@@ -110,7 +118,7 @@ const removeCourse = asynchandler(async (req, res) => {
 });
 
 const getAllCourses = asynchandler(async (req, res) => {
-  const courses = await Course.find().populate("creator", "name");
+  const courses = await publicCourses();
   if (!courses) {
     throw new ApiError(400, "Error while fectching courses");
   }
@@ -133,6 +141,7 @@ const createLectures = asynchandler(async (req, res) => {
   if (!course) {
     throw new ApiError(400, "Course is not found with this id");
   }
+  requireOwner(course, req.user);
   const lecture = await Lecture.create({
     lectureTitle,
   });
@@ -155,8 +164,8 @@ const getCourseLecture = asynchandler(async (req, res) => {
     throw new ApiError(400, "Course is not found");
   }
 
+  if (!owns(course, req.user) && (!course.isPublished || !course.enrolledStudents.some(id => String(id) === String(req.user._id)))) throw new ApiError(403,"Enrollment required");
   await course.populate("lectures");
-  await course.save();
 
   return res.status(200).json(new ApiResponse(200, course));
 });
@@ -165,6 +174,7 @@ const editLecture = asynchandler(async (req, res) => {
   const { lectureId } = req.params;
   const { isPreviewFree, lectureTitle, videoUrl, description, notesUrl } = req.body;
 
+  requireOwner(await Course.findOne({lectures: lectureId}), req.user);
   const lecture = await Lecture.findById(lectureId);
 
   if (!lecture) {
@@ -213,6 +223,7 @@ const editLecture = asynchandler(async (req, res) => {
 
 const removeLecture = asynchandler(async (req, res) => {
   const { lectureId } = req.params;
+  requireOwner(await Course.findOne({lectures: lectureId}), req.user);
   const lecture = await Lecture.findByIdAndDelete(lectureId);
   if (!lecture) {
     throw new ApiError(400, "Lecture is not found");
@@ -230,7 +241,7 @@ const removeLecture = asynchandler(async (req, res) => {
 const getCreatorById = asynchandler(async (req, res) => {
   const { userId } = req.body;
 
-  const user = await User.findById(userId).select("-password -refreshToken");
+  const user = await User.findOne({_id:userId, role:"educator", isActive:{$ne:false}}).select("name avatar description role");
   if (!user) {
     throw new ApiError(400, "User Not found");
   }

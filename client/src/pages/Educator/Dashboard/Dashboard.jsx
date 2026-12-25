@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { FiBookOpen, FiUsers, FiDollarSign, FiTrendingUp } from "react-icons/fi";
+import {
+  FiBookOpen,
+  FiUsers,
+  FiDollarSign,
+  FiTrendingUp,
+} from "react-icons/fi";
 import { BsLightningChargeFill, BsTrophyFill } from "react-icons/bs";
 
 import OverviewTab from "./OverviewTab";
@@ -9,7 +14,15 @@ import CoursesTab from "./CoursesTab";
 import EarningsTab from "./EarningsTab";
 import AnalyticsTab from "./AnalyticsTab";
 
-const COLORS = ["#2563eb", "#f59e0b", "#10b981", "#ec4899", "#8b5cf6", "#f97316", "#14b8a6"];
+const COLORS = [
+  "#2563eb",
+  "#f59e0b",
+  "#10b981",
+  "#ec4899",
+  "#8b5cf6",
+  "#f97316",
+  "#14b8a6",
+];
 
 const tabs = [
   { id: "overview", label: "Overview" },
@@ -33,11 +46,18 @@ function StatCard({ icon: Icon, label, value, sub, style, onClick }) {
         onClick ? "cursor-pointer" : ""
       }`}
     >
-      <div className={`${style} ring-1 w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:ring-2`}>
-        <Icon size={22} className="text-black transition-all duration-500 group-hover:scale-110" />
+      <div
+        className={`${style} ring-1 w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:ring-2`}
+      >
+        <Icon
+          size={22}
+          className="text-black transition-all duration-500 group-hover:scale-110"
+        />
       </div>
       <div>
-        <p className="text-gray-500 text-xs font-medium uppercase tracking-widest">{label}</p>
+        <p className="text-gray-500 text-xs font-medium uppercase tracking-widest">
+          {label}
+        </p>
         <p className="text-2xl font-semibold leading-tight">{value}</p>
         <p className="text-gray-500 text-xs mt-0.5">{sub}</p>
       </div>
@@ -52,7 +72,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("overview");
 
   const courses = (creatorCourseData || []).map((c, i) => {
-    const students = c.enrolledStudents?.length || 0;
+    const students = c.enrolledStudentCount ?? c.enrolledStudents?.length ?? 0;
     return {
       ...c,
       students,
@@ -65,9 +85,18 @@ export default function Dashboard() {
   const totalStudents = courses.reduce((sum, c) => sum + c.students, 0);
   const totalEarning = courses.reduce((sum, c) => sum + c.earning, 0);
   const avgEarning = totalCourses ? Math.round(totalEarning / totalCourses) : 0;
-  const performanceScore = Math.min(100, Math.round((totalStudents / (totalCourses || 1)) * 20));
+  const performanceScore = Math.min(
+    100,
+    Math.round((totalStudents / (totalCourses || 1)) * 20),
+  );
 
-  const totals = { totalCourses, totalStudents, totalEarning, avgEarning, performanceScore };
+  const totals = {
+    totalCourses,
+    totalStudents,
+    totalEarning,
+    avgEarning,
+    performanceScore,
+  };
 
   return (
     <div className="min-h-screen bg-white text-black">
@@ -91,10 +120,14 @@ export default function Dashboard() {
 
             <div>
               <p className="text-gray-500 text-sm">{getGreeting()} 👋</p>
-              <h1 className="text-[28px] font-semibold leading-tight">{userData?.name || "Educator"}</h1>
+              <h1 className="text-[28px] font-semibold leading-tight">
+                {userData?.name || "Educator"}
+              </h1>
               <div className="flex items-center gap-2 mt-1 text-xs font-semibold">
                 <BsLightningChargeFill size={13} className="text-amber-500" />
-                <span className="text-gray-700">{totalCourses} courses published</span>
+                <span className="text-gray-700">
+                  {totalCourses} courses published
+                </span>
                 <span className="text-gray-300">·</span>
                 <BsTrophyFill size={13} className="text-blue-600" />
                 <span className="text-blue-600">Top Educator</span>
@@ -105,7 +138,9 @@ export default function Dashboard() {
           <div className="bg-white border border-gray-200 rounded-xl px-5 py-3 min-w-[240px] shadow-sm">
             <div className="flex justify-between text-xs mb-2">
               <span className="text-gray-500 font-medium">Total Earnings</span>
-              <span className="text-green-600 font-semibold">₹ {totalEarning.toLocaleString()}</span>
+              <span className="text-green-600 font-semibold">
+                ₹ {totalEarning.toLocaleString()}
+              </span>
             </div>
             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
               <div
@@ -113,7 +148,9 @@ export default function Dashboard() {
                 style={{ width: `${performanceScore}%` }}
               />
             </div>
-            <p className="text-gray-500 text-[10px] mt-1.5">Avg ₹ {avgEarning.toLocaleString()} per course</p>
+            <p className="text-gray-500 text-[10px] mt-1.5">
+              Avg ₹ {avgEarning.toLocaleString()} per course
+            </p>
           </div>
         </div>
 
@@ -156,7 +193,9 @@ export default function Dashboard() {
               key={t.id}
               onClick={() => setActiveTab(t.id)}
               className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap cursor-pointer transition-all duration-200 ${
-                activeTab === t.id ? "bg-black text-white shadow-md" : "text-gray-500 hover:text-black"
+                activeTab === t.id
+                  ? "bg-black text-white shadow-md"
+                  : "text-gray-500 hover:text-black"
               }`}
             >
               {t.label}
@@ -165,11 +204,19 @@ export default function Dashboard() {
         </div>
 
         {activeTab === "overview" && (
-          <OverviewTab courses={courses} totalEarning={totalEarning} onOpenAnalytics={() => setActiveTab("analytics")} />
+          <OverviewTab
+            courses={courses}
+            totalEarning={totalEarning}
+            onOpenAnalytics={() => setActiveTab("analytics")}
+          />
         )}
         {activeTab === "courses" && <CoursesTab courses={courses} />}
-        {activeTab === "earnings" && <EarningsTab courses={courses} totals={totals} />}
-        {activeTab === "analytics" && <AnalyticsTab courses={courses} totals={totals} />}
+        {activeTab === "earnings" && (
+          <EarningsTab courses={courses} totals={totals} />
+        )}
+        {activeTab === "analytics" && (
+          <AnalyticsTab courses={courses} totals={totals} />
+        )}
       </div>
     </div>
   );

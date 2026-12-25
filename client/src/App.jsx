@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  Link,
+} from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
@@ -8,6 +14,7 @@ import { FaArrowUp } from "react-icons/fa6";
 
 import { setUserData } from "./redux/userSlice";
 
+import SEO from "./components/SEO";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import Layout from "./components/Layout";
@@ -42,7 +49,7 @@ import CreateLecture from "./pages/Educator/CreateLecture";
 import EditLecture from "./pages/Educator/EditLecture";
 import CreateTest from "./pages/Educator/CreateTest";
 import EditTest from "./pages/Educator/EditTest";
-import GenerateTestAI from "./pages/Test/GenerateTestAi";
+import GenerateTestAI from "./pages/Test/GenerateTestAI";
 
 // Student Pages
 import StudentDashboard from "./pages/Student/StudentDashboard";
@@ -67,17 +74,110 @@ import useCreatorCourse from "./hooks/getCreatorCourse";
 import useAllCourses from "./hooks/getAllCourses";
 import usePublishedCourse from "./hooks/getPublishedCourse";
 
-export const serverUrl = import.meta.env.VITE_API_URL;
+export const serverUrl = (
+  import.meta.env.VITE_API_URL || ""
+).replace(/\/+$/, "");
 
+// Public page SEO configuration
+const PUBLIC_SEO = {
+  "/": {
+    title: "Online Courses, Skill Development & Career Growth",
+    description:
+      "Explore online courses, develop practical skills and accelerate your career with Skill OS.",
+  },
+
+  "/about": {
+    title: "About Us",
+    description:
+      "Discover Skill OS, our mission and our approach to online education, practical learning and career development.",
+  },
+
+  "/contact": {
+    title: "Contact Us",
+    description:
+      "Contact the Skill OS team for course information, learning support and educational enquiries.",
+  },
+
+  "/allcourses": {
+    title: "Explore Online Courses",
+    description:
+      "Discover online courses on Skill OS and develop practical skills to advance your career.",
+  },
+
+
+};
+
+const PRIVATE_TITLES = {
+  "/login": "Login",
+  "/signup": "Create Account",
+  "/forget": "Reset Password",
+  "/admin/login": "Admin Login",
+  "/admin/dashboard": "Admin Dashboard",
+  "/mycourses": "My Enrolled Courses",
+  "/search": "AI Course Search",
+  "/profile": "My Profile",
+  "/courses": "Manage Courses",
+  "/createcourses": "Create Course",
+  "/test/create": "Create Test",
+  "/test/ai": "AI Test Generator",
+};
+
+// Default route-level SEO
+function RouteSEO() {
+  const { pathname } = useLocation();
+
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const publicPage = PUBLIC_SEO[path];
+
+  // ViewCourse manages its own dynamic SEO
+  if (/^\/viewcourse\/[^/]+$/.test(path)) {
+    return null;
+  }
+
+  if (publicPage) {
+    return (
+      <SEO
+        title={publicPage.title}
+        description={publicPage.description}
+        canonical={path}
+      />
+    );
+  }
+
+  return (
+    <SEO
+      title={PRIVATE_TITLES[path] || "Skill OS"}
+      canonical={path}
+      noIndex
+    />
+  );
+}
+
+// 404 Page
 function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-6xl font-bold">404</h1>
-      <p className="text-gray-500">Page not found!</p>
-      <a href="/" className="rounded-lg bg-blue-600 px-5 py-2 text-white">
-        Go Home
-      </a>
-    </div>
+    <>
+      <SEO
+        title="Page Not Found"
+        description="The requested page could not be found."
+        noIndex
+      />
+
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <h1 className="text-6xl font-bold">404</h1>
+
+        <p className="text-gray-500">
+          Page not found!
+        </p>
+
+        <Link
+          to="/"
+          className="rounded-lg bg-blue-600 px-5 py-2 text-white"
+        >
+          Go Home
+        </Link>
+      </div>
+    </>
   );
 }
 
@@ -90,90 +190,145 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [showTop, setShowTop] = useState(false);
 
-  
-useEffect(() => {
-  let isMounted = true;
+  const isAdminRoute =
+    location.pathname === "/admin" ||
+    location.pathname.startsWith("/admin/");
 
-  const checkAuth = async () => {
-    
-    if (location.pathname.startsWith("/admin")) {
-      setAuthLoading(false);
-      return;
-    }
+  // Authentication check
+  useEffect(() => {
+    const controller = new AbortController();
 
-    try {
-      const response = await axios.get(`${serverUrl}/auth/me`, {
-        withCredentials: true,
-      });
+    let isMounted = true;
 
-      if (isMounted) {
-        dispatch(setUserData(response.data.data.user));
+    const checkAuth = async () => {
+      if (isAdminRoute) {
+        setAuthLoading(false);
+        return;
       }
-    } catch (error) {
-      if (isMounted) {
-        if (error.response?.status === 401) {
-          dispatch(setUserData(null));
-        } else {
-          console.error("Authentication check failed:", error);
+
+      setAuthLoading(true);
+
+      try {
+        const response = await axios.get(
+          `${serverUrl}/auth/me`,
+          {
+            withCredentials: true,
+            signal: controller.signal,
+            timeout: 15000,
+          }
+        );
+
+        if (isMounted) {
+          dispatch(
+            setUserData(response.data.data.user)
+          );
+        }
+      } catch (error) {
+        if (
+          axios.isCancel(error) ||
+          controller.signal.aborted
+        ) {
+          return;
+        }
+
+        if (isMounted) {
+          if (error.response?.status === 401) {
+            dispatch(setUserData(null));
+          } else {
+            console.error(
+              "Authentication check failed:",
+              error
+            );
+          }
+        }
+      } finally {
+        if (isMounted) {
+          setAuthLoading(false);
         }
       }
-    } finally {
-      if (isMounted) {
-        setAuthLoading(false);
-      }
-    }
-  };
+    };
 
-  setAuthLoading(true);
-  checkAuth();
+    checkAuth();
 
-  return () => {
-    isMounted = false;
-  };
-}, [dispatch]);
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [dispatch, isAdminRoute]);
 
-useAllReviews();
-useAllCourses();
-usePublishedCourse();
-useAllUsers(authLoading, userData);
-useCreatorCourse(authLoading, userData);
+  // Global data hooks
+  useAllReviews();
+  useAllCourses();
+  usePublishedCourse();
+  useAllUsers(authLoading, userData);
+  useCreatorCourse(authLoading, userData);
 
+  // Scroll to top button
   useEffect(() => {
     const handleScroll = () => {
       setShowTop(window.scrollY > 600);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    handleScroll();
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
     };
   }, []);
 
   return (
     <>
+      <RouteSEO />
+
       <ToastContainer position="top-right" />
 
       <ScrollToTop />
 
       <Routes>
+        {/* Authentication Routes */}
+
         <Route
           path="/signup"
           element={
-            !authLoading && userData ? <Navigate to="/" replace /> : <SignUp />
+            !authLoading && userData ? (
+              <Navigate to="/" replace />
+            ) : (
+              <SignUp />
+            )
           }
         />
 
         <Route path="/login" element={<Login />} />
 
-        <Route path="/forget" element={<ForgetPassword />} />
+        <Route
+          path="/forget"
+          element={<ForgetPassword />}
+        />
 
-        <Route path="/admin/login" element={<AdminLogin />} />
+        {/* Admin Routes */}
+
+        <Route
+          path="/admin/login"
+          element={<AdminLogin />}
+        />
 
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route
+            index
+            element={<Navigate to="dashboard" replace />}
+          />
 
-          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route
+            path="dashboard"
+            element={<AdminDashboard />}
+          />
 
           <Route path="students" element={<Students />} />
 
@@ -185,6 +340,8 @@ useCreatorCourse(authLoading, userData);
         </Route>
 
         <Route element={<Layout />}>
+          {/* Public SEO-Friendly Routes */}
+
           <Route path="/" element={<Home />} />
 
           <Route path="/about" element={<About />} />
@@ -192,38 +349,75 @@ useCreatorCourse(authLoading, userData);
           <Route path="/contact" element={<Contact />} />
 
           <Route
+            path="/allcourses"
+            element={<AllCourses />}
+          />
+
+
+
+          <Route
+            path="/viewcourse/:courseId"
+            element={<ViewCourse />}
+          />
+
+          {/* Authenticated User Routes */}
+
+          <Route
             element={
-              <ProtectedRoute userData={userData} isLoading={authLoading} />
+              <ProtectedRoute
+                userData={userData}
+                isLoading={authLoading}
+              />
             }
           >
-            <Route path="/profile/:userId" element={<Profile />} />
-
-            <Route path="/profile" element={<Profile />} />
-
-            <Route path="/editprofile/:userId" element={<EditProfile />} />
-
-            <Route path="/allcourses" element={<AllCourses />} />
-
             <Route path="/alleducators" element={<AllEducators />} />
+            <Route
+              path="/profile/:userId"
+              element={<Profile />}
+            />
 
-            <Route path="/allenrolledstudents" element={<TotalStudent />} />
+            <Route
+              path="/profile"
+              element={<Profile />}
+            />
 
-            <Route path="/viewcourse/:courseId" element={<ViewCourse />} />
+            <Route
+              path="/editprofile/:userId"
+              element={<EditProfile />}
+            />
 
-            <Route path="/viewlectures/:courseId" element={<ViewLectures />} />
+            <Route
+              path="/viewlectures/:courseId"
+              element={<ViewLectures />}
+            />
 
-            <Route path="/mycourses" element={<MyEnrolledCourses />} />
+            <Route
+              path="/mycourses"
+              element={<MyEnrolledCourses />}
+            />
 
-            <Route path="/test/create" element={<CreateTest />} />
+            <Route
+              path="/test/:testId"
+              element={<TestDetails />}
+            />
 
-            <Route path="/test/:testId" element={<TestDetails />} />
+            <Route
+              path="/test/:testId/play"
+              element={<TestPlayer />}
+            />
 
-            <Route path="/test/:testId/play" element={<TestPlayer />} />
+            <Route
+              path="/result/:attemptId"
+              element={<ResultPage />}
+            />
 
-            <Route path="/result/:attemptId" element={<ResultPage />} />
-
-            <Route path="/search" element={<SearchWithAi />} />
+            <Route
+              path="/search"
+              element={<SearchWithAi />}
+            />
           </Route>
+
+          {/* Educator Routes */}
 
           <Route
             element={
@@ -234,13 +428,30 @@ useCreatorCourse(authLoading, userData);
               />
             }
           >
-            <Route path="/dashboard/:userId" element={<Dashboard />} />
+            <Route
+              path="/dashboard/:userId"
+              element={<Dashboard />}
+            />
 
-            <Route path="/courses" element={<Courses />} />
+            <Route
+              path="/allenrolledstudents"
+              element={<TotalStudent />}
+            />
 
-            <Route path="/createcourses" element={<CreateCourses />} />
+            <Route
+              path="/courses"
+              element={<Courses />}
+            />
 
-            <Route path="/editcourse/:courseId" element={<EditCourses />} />
+            <Route
+              path="/createcourses"
+              element={<CreateCourses />}
+            />
+
+            <Route
+              path="/editcourse/:courseId"
+              element={<EditCourses />}
+            />
 
             <Route
               path="/createlecture/:courseId"
@@ -252,10 +463,23 @@ useCreatorCourse(authLoading, userData);
               element={<EditLecture />}
             />
 
-            <Route path="/test/edit/:testId" element={<EditTest />} />
+            <Route
+              path="/test/create"
+              element={<CreateTest />}
+            />
 
-            <Route path="/test/ai" element={<GenerateTestAI />} />
+            <Route
+              path="/test/edit/:testId"
+              element={<EditTest />}
+            />
+
+            <Route
+              path="/test/ai"
+              element={<GenerateTestAI />}
+            />
           </Route>
+
+          {/* Student Routes */}
 
           <Route
             element={
@@ -287,8 +511,7 @@ useCreatorCourse(authLoading, userData);
             })
           }
           aria-label="Scroll to top"
-          className="fixed bottom-24 right-7 z-[9999] rounded-full bg-gray-700 cursor-pointer p-3  text-white shadow-lg transition-all duration-300 hover:scale-110
-    "
+          className="fixed bottom-24 right-7 z-[9999] rounded-full bg-gray-700 cursor-pointer p-3 text-white shadow-lg transition-all duration-300 hover:scale-110"
         >
           <FaArrowUp size={20} />
         </button>

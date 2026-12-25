@@ -1,7 +1,7 @@
 import React from "react";
 import logo from "../assets/logo1.png";
 import google from "../assets/google.jpg";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { serverUrl } from "../App";
 import { toast } from "react-toastify";
@@ -47,6 +47,7 @@ function saveSession(deviceType, deviceId, userId) {
 
 function Login() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -81,7 +82,7 @@ function Login() {
 
       saveSession(deviceType, deviceId, user._id);
       dispatch(setUserData(user));
-      navigate("/");
+      navigate(/^\/viewcourse\/[^/]+$/.test(state?.from || "") ? state.from : "/", { replace: true });
       toast.success("Login successfully");
     } catch (error) {
       toast.error(error?.response?.data?.message || "Login failed");

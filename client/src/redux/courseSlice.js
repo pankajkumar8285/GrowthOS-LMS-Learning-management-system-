@@ -5,10 +5,12 @@ const courseSlice = createSlice({
   initialState: {
     creatorCourseData: [],
     courseData: [],
+    publishedStatus: "idle",
     courses: [],
     selectedCourse: null,
   },
   reducers: {
+    setPublishedStatus: (state, action) => { state.publishedStatus = action.payload; },
     setCreatorCourseData: (state, action) => {
       state.creatorCourseData = action.payload;
     },
@@ -25,6 +27,7 @@ const courseSlice = createSlice({
 });
 
 export const {
+  setPublishedStatus,
   setCreatorCourseData,
   setCourseData,
   setCourses,

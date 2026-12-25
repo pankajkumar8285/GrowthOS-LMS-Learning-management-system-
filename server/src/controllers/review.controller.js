@@ -8,7 +8,7 @@ const createReview = asynchandler(async (req, res) => {
   const { rating, comment, courseId } = req.body;
   const userId = req.user?._id;
 
-  if (!rating || !comment) {
+  if (!Number.isInteger(Number(rating)) || Number(rating)<1 || Number(rating)>5 || typeof comment !== "string" || !comment.trim()) {
     throw new ApiError(400, "Rating and Comment is required");
   }
 
@@ -17,6 +17,7 @@ const createReview = asynchandler(async (req, res) => {
     throw new ApiError(400, "Course is not found with this id");
   }
 
+  if (!course.enrolledStudents.some(id => String(id) === String(userId))) throw new ApiError(403,"Enrollment required");
   const alreadyReviewed = await Review.findOne({
     course: courseId,
     user: userId,

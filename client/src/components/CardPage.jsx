@@ -10,16 +10,15 @@ function CardPage() {
   const navigate = useNavigate();
 
   const calculateAvgReview = (reviews) => {
-  if (!Array.isArray(reviews) || reviews.length === 0) return 0;
+    if (!Array.isArray(reviews) || reviews.length === 0) return 0;
 
-  const total = reviews.reduce(
-    (sum, review) => sum + (Number(review.rating) || 0),
-    0
-  );
+    const total = reviews.reduce(
+      (sum, review) => sum + (Number(review.rating) || 0),
+      0,
+    );
 
-  return total / reviews.length; 
-};
-
+    return total / reviews.length;
+  };
 
   useEffect(() => {
     setPopularCourses(courseData.slice(0, 6));
@@ -62,7 +61,11 @@ function CardPage() {
               price={course.price}
               subTitle={course.subTitle}
               id={course._id}
-              enrolledStudents={course.enrolledStudents?.length}
+              enrolledStudents={
+                course.enrolledStudentCount ??
+                course.enrolledStudents?.length ??
+                0
+              }
               lectures={course.lectures?.length}
               avgRating={calculateAvgReview(course.reviews)}
             />
@@ -70,8 +73,10 @@ function CardPage() {
         </div>
 
         <div className="relative flex flex-col lg:flex-row items-center justify-center mt-6 gap-6">
-          <button className="bg-white shadow-lg border px-8 py-3 rounded-full text-lg font-semibold cursor-pointer hover:bg-gray-800 hover:text-white transition-colors"
-          onClick={() => navigate("/allcourses")}>
+          <button
+            className="bg-white shadow-lg border px-8 py-3 rounded-full text-lg font-semibold cursor-pointer hover:bg-gray-800 hover:text-white transition-colors"
+            onClick={() => navigate("/allcourses")}
+          >
             View All Courses
           </button>
 

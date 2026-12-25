@@ -1,21 +1,43 @@
+import {
+  initializeApp,
+  getApp,
+  getApps,
+} from "firebase/app";
 
-import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+} from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_APIKEY,
-  authDomain: "edumaster-4b670.firebaseapp.com",
-  projectId: "edumaster-4b670",
-  storageBucket: "edumaster-4b670.firebasestorage.app",
-  messagingSenderId: "1087349689818",
-  appId: "1:1087349689818:web:9fb40581a556a7080084e3"
+
+  authDomain:
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+
+  projectId:
+    import.meta.env.VITE_FIREBASE_PROJECT_ID,
+
+  storageBucket:
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+
+  messagingSenderId:
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+
+  appId:
+    import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 
-export {auth, provider}
+provider.setCustomParameters({
+  prompt: "select_account",
+});
+
+export { app, auth, provider };

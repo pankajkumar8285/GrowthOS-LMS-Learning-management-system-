@@ -19,9 +19,16 @@ function ViewLectures() {
   const navigate = useNavigate();
   useGetProgress(courseId);
 
-  const { courseData } = useSelector((state) => state.course);
-
-  const selectedCourse = courseData?.find((c) => c._id === courseId);
+  const [selectedCourse, setCourse] = useState(null);
+  const [courseError, setCourseError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    setCourse(null); setSelectedLecture(null); setCourseError(false);
+    axios.get(`${serverUrl}/course/getcourse/${courseId}`, { withCredentials: true, signal: controller.signal })
+      .then(({data}) => { if (!controller.signal.aborted) { setCourse(data.data); setSelectedLecture(data.data?.lectures?.[0] || null); } })
+      .catch(() => { if (!controller.signal.aborted) setCourseError(true); });
+    return () => controller.abort();
+  }, [courseId]);
 
   const [selectedCreator, setSelectedCreator] = useState(null);
   const [selectedLecture, setSelectedLecture] = useState(
@@ -140,6 +147,7 @@ function ViewLectures() {
       ? 0
       : Math.round((completedLectures / totalLectures) * 100);
 
+  if (!selectedCourse) return <main className="p-12 mt-16">{courseError ? "Unable to access course lectures." : "Loading lectures…"}</main>;
   return (
     <div className="min-h-screen bg-white mt-15 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-8">

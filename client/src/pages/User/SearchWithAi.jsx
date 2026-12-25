@@ -62,45 +62,45 @@ function SearchWithAi() {
   };
 
   const handleRecommendation = async (query) => {
-  try {
-    const result = await axios.post(
-      `${serverUrl}/course/search`,
-      { input: query },
-      { withCredentials: true }
-    );
-
-    const courses = result.data.data || [];
-
-    if (courses.length > 0) {
-      setRecommendations(courses);
-      setResultType("exact");
-      speak("These are the exact courses I found");
-    } else {
-      const fallback = await axios.post(
-        `${serverUrl}/course/related-search`,
-        { input: query }
+    try {
+      const result = await axios.post(
+        `${serverUrl}/course/search`,
+        { input: query },
+        { withCredentials: true },
       );
 
-      const related = fallback.data.data || [];
+      const courses = result.data.data || [];
 
-      if (related.length > 0) {
-        setRecommendations(related);
-        setResultType("related");
-        speak("No exact match, but here are related courses");
+      if (courses.length > 0) {
+        setRecommendations(courses);
+        setResultType("exact");
+        speak("These are the exact courses I found");
       } else {
-        setRecommendations([]);
-        setResultType("none");
-        speak("Sorry, I couldn't find any courses");
-      }
-    }
+        const fallback = await axios.post(
+          `${serverUrl}/course/related-search`,
+          { input: query },
+        );
 
-    setListening(false);
-  } catch (error) {
-    console.error(error);
-    setListening(false);
-    toast.error("Search failed");
-  }
-};
+        const related = fallback.data.data || [];
+
+        if (related.length > 0) {
+          setRecommendations(related);
+          setResultType("related");
+          speak("No exact match, but here are related courses");
+        } else {
+          setRecommendations([]);
+          setResultType("none");
+          speak("Sorry, I couldn't find any courses");
+        }
+      }
+
+      setListening(false);
+    } catch (error) {
+      console.error(error);
+      setListening(false);
+      toast.error("Search failed");
+    }
+  };
 
   const calculateAvgReview = (reviews = []) => {
     if (!Array.isArray(reviews) || reviews.length === 0) {
@@ -177,7 +177,11 @@ function SearchWithAi() {
                 price={course.price}
                 subTitle={course.subTitle}
                 id={course._id}
-                enrolledStudents={course.enrolledStudents?.length || 0}
+                enrolledStudents={
+                  course.enrolledStudentCount ??
+                  course.enrolledStudents?.length ??
+                  0
+                }
                 lectures={course.lectures?.length || 0}
                 avgRating={calculateAvgReview(course?.reviews)}
               />

@@ -86,8 +86,8 @@ const SignIn = asynchandler(async (req, res) => {
 
   const options = {
     httpOnly: true,
-    secure: false,
-    sameSite: "Strict",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.COOKIE_SAME_SITE === "none" ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   };
 
@@ -121,8 +121,8 @@ const logOut = asynchandler(async (req, res) => {
 
   const options = {
     httpOnly: true,
-    secure: false,
-    sameSite: "Strict",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.COOKIE_SAME_SITE === "none" ? "none" : "lax",
   };
 
   return res
@@ -223,8 +223,8 @@ const googleAuth = asynchandler(async (req, res) => {
 
   const options = {
     httpOnly: true,
-    secure: false,
-    sameSite: "Strict",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.COOKIE_SAME_SITE === "none" ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   };
 

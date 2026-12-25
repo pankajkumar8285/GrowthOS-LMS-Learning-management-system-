@@ -49,7 +49,7 @@ const updateProfile = asynchandler(async (req, res) => {
 });
 
 const getAllUsers = asynchandler(async (req, res) => {
-  const users = await User.find().select("-password -refreshToken");
+  const users = await User.find({role:"educator",isActive:{$ne:false}}).select("name avatar description role");
 
   return res.status(200).json(new ApiResponse(200, users, "All users fetched successfully"))
 });
@@ -57,7 +57,7 @@ const getAllUsers = asynchandler(async (req, res) => {
 const getUserById = asynchandler(async (req, res) => {
   const { userId } = req.params;
 
-  const user = await User.findById(userId).select("-password -refreshToken");
+  const user = await User.findById(userId).select("name avatar description role");
 
   if (!user) {
     throw new ApiError(404, "User not found");

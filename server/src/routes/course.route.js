@@ -37,7 +37,7 @@ courseRouter.delete("/remove/:courseId", verifyUser, removeCourse);
 
 //For lectures
 courseRouter.post("/createlecture/:courseId", verifyUser, createLectures);
-courseRouter.get("/getcourselecture/:courseId", getCourseLecture);
+courseRouter.get("/getcourselecture/:courseId", verifyUser, getCourseLecture);
 courseRouter.post(
   "/editlecture/:lectureId",
   verifyUser,
@@ -51,11 +51,11 @@ courseRouter.post(
 courseRouter.delete("/removelecture/:lectureId", verifyUser, removeLecture);
 
 //For creator
-courseRouter.post("/creator", verifyUser, getCreatorById);
+courseRouter.post("/creator", getCreatorById);
 
 //for search
 
-courseRouter.post("/search", searchWithAi);
+courseRouter.post("/search", verifyUser, searchWithAi);
 
 // For Progress
 courseRouter.post("/progress",verifyUser, lectureProgress);

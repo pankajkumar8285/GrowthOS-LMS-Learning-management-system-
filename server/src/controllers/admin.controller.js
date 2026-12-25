@@ -32,8 +32,8 @@ export const adminLogin = async (req, res) => {
 
     res.cookie("adminToken", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.COOKIE_SAME_SITE === "none" ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -55,8 +55,8 @@ export const adminLogout = async (req, res) => {
   try {
     res.clearCookie("adminToken", {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false, // true in production (HTTPS)
+      sameSite: process.env.COOKIE_SAME_SITE === "none" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production", // true in production (HTTPS)
     });
 
     return res.json({

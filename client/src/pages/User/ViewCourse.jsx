@@ -1,3 +1,4 @@
+import SEO from "../../components/SEO";
 import React, { useEffect, useState } from "react";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useDispatch, useSelector } from "react-redux";
@@ -26,9 +27,21 @@ function ViewCourse() {
   const [loading, setLoading] = useState(false);
 
   const { userData } = useSelector((state) => state.user);
-  const { courseData, selectedCourse } = useSelector((state) => state.course);
+  const { courseData, publishedStatus } = useSelector((state) => state.course);
+  const selectedCourse = courseData?.find(
+    (c) => String(c._id) === String(courseId),
+  );
 
   const handleReview = async () => {
+    if (!userData?._id) {
+      navigate("/login", { state: { from: `/viewcourse/${courseId}` } });
+      return;
+    }
+    if (!isEnrolled || !Number(rating) || !comment.trim()) {
+      toast.error("Enroll and enter a rating and review first");
+      return;
+    }
+    if (loading) return;
     setLoading(true);
     try {
       const result = await axios.post(
@@ -47,13 +60,22 @@ function ViewCourse() {
     } catch (error) {
       console.log(error);
       setLoading(false);
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Unable to submit review");
       setRating(0);
       setComment("");
     }
   };
 
-  const handleEnroll = async (userId, courseId) => {
+  const handleEnroll = async () => {
+    if (!userData?._id) {
+      navigate("/login", { state: { from: `/viewcourse/${courseId}` } });
+      return;
+    }
+    if (!selectedCourse || !window.Razorpay) {
+      toast.error("Payment unavailable");
+      return;
+    }
+    const userId = userData._id;
     try {
       const orderData = await axios.post(
         `${serverUrl}/order/razorpay-order`,
@@ -99,7 +121,7 @@ function ViewCourse() {
 
   const checkEnrollment = () => {
     const verify = userData?.enrolledCourses?.some((c) => {
-      const enrolledCourseId = typeof c === "string" ? c : c._id;
+      const enrolledCourseId = typeof c === "string" ? c : c?._id;
       return enrolledCourseId?.toString() === courseId?.toString();
     });
 
@@ -107,12 +129,18 @@ function ViewCourse() {
   };
 
   useEffect(() => {
+    setSelectedLecture(null);
+    setSelectedCreator(null);
+    setCreatorCourses([]);
+  }, [courseId]);
+
+  useEffect(() => {
     const handleCreator = async () => {
       try {
         if (selectedCourse?.creator) {
           const result = await axios.post(
             `${serverUrl}/course/creator`,
-            { userId: selectedCourse.creator },
+            { userId: selectedCourse.creator?._id || selectedCourse.creator },
             { withCredentials: true },
           );
           setSelectedCreator(result.data.data);
@@ -129,14 +157,15 @@ function ViewCourse() {
     if (Array.isArray(courseData) && selectedCreator?._id) {
       const creatorCourse = courseData.filter(
         (course) =>
-          course.creator === selectedCreator._id && course._id !== courseId,
+          String(course.creator?._id || course.creator) ===
+            String(selectedCreator._id) && course._id !== courseId,
       );
       setCreatorCourses(creatorCourse);
     }
   }, [courseData, selectedCreator, courseId]);
 
   useEffect(() => {
-    if (courseData.length > 0) {
+    if (courseData?.length > 0) {
       const course = courseData.find((c) => c._id === courseId);
       if (course) {
         dispatch(setSelectedCourse(course));
@@ -145,9 +174,7 @@ function ViewCourse() {
   }, [courseData, courseId, dispatch]);
 
   useEffect(() => {
-    if (userData && courseId) {
-      checkEnrollment();
-    }
+    checkEnrollment();
   }, [userData, courseId]);
 
   const calculateAvgReview = (reviews) => {
@@ -160,10 +187,41 @@ function ViewCourse() {
   };
 
   const avgRating = calculateAvgReview(selectedCourse?.reviews);
-  const totalReviews = selectedCourse?.reviews.length;
+  const totalReviews = selectedCourse?.reviews?.length || 0;
 
+  if (!selectedCourse)
+    return (
+      <main className="min-h-screen p-12 mt-16">
+        <SEO title="Course details" noIndex={publishedStatus === "success"} />
+        {publishedStatus === "error"
+          ? "Unable to load courses. Please refresh."
+          : publishedStatus === "success"
+            ? "Course not found."
+            : "Loading course…"}
+      </main>
+    );
+  const description = String(
+    selectedCourse.description ||
+      selectedCourse.subTitle ||
+      selectedCourse.title,
+  )
+    .replace(/<[^>]*>/g, " ")
+    .trim();
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: selectedCourse.title,
+    description,
+    provider: { "@type": "Organization", name: "Skill OS" },
+  };
   return (
     <div className="min-h-screen mt-15 bg-gray-100 p-6">
+      <SEO
+        title={selectedCourse.title}
+        description={description.slice(0, 160)}
+        image={selectedCourse.thumbnail || "/og-image.png"}
+        structuredData={schema}
+      />
       <div className="max-w-6xl mx-auto bg-white shadow-md rounded-xl p-6 space-y-6">
         <div className="flex flex-col md:flex-row gap-6">
           <div className="w-full md:w-1/2">
@@ -174,13 +232,14 @@ function ViewCourse() {
 
             <img
               src={selectedCourse?.thumbnail || img}
-              alt="Course Thumbnail"
+              alt={`${selectedCourse.title} course thumbnail`}
+              fetchPriority="high"
               className="rounded-xl w-full object-cover"
             />
           </div>
           {/* courseInfo */}
           <div className="flex-1 space-y-2 mt-5">
-            <h2 className="text-2xl font-bold">{selectedCourse?.title}</h2>
+            <h1 className="text-2xl font-bold">{selectedCourse?.title}</h1>
             <p className="text-gray-600">{selectedCourse?.subTitle}</p>
 
             <div className="flex items-start flex-col justify-between">
@@ -195,11 +254,9 @@ function ViewCourse() {
                   ₹{selectedCourse?.price}
                 </span>
                 {"  "}
-                <span className="line-through text-sm text-gray-400">599</span>
               </div>
               <ul className="text-sm text-gray-700 space-y-1 pt-2">
-                <li>✅ 10+ hours of video content</li>
-                <li>✅ Lifetime access to course materials</li>
+                <li>{selectedCourse.lectures?.length || 0} lectures</li>
               </ul>
 
               {isEnrolled ? (
@@ -212,9 +269,9 @@ function ViewCourse() {
               ) : (
                 <button
                   className="bg-black text-white px-6 py-2 rounded hover:bg-gray-700 mt-3 cursor-pointer"
-                  onClick={() => handleEnroll(userData._id, courseId)}
+                  onClick={handleEnroll}
                 >
-                  Enroll Now
+                  {userData ? "Enroll Now" : "Login to Enroll"}
                 </button>
               )}
             </div>
@@ -222,6 +279,8 @@ function ViewCourse() {
         </div>
 
         <div>
+          <h2 className="text-xl font-semibold mb-2">About this course</h2>
+          <p className="text-gray-700 whitespace-pre-line">{description}</p>
           <h2 className="text-xl font-semibold mb-2">What You'll Learn</h2>
           <ul className="list-disc pl-6 text-gray-700 space-y-1">
             <li>Learn {selectedCourse?.category} from Beginning</li>
@@ -355,9 +414,6 @@ function ViewCourse() {
             <p className="md:text-sm text-gray-600 text-[10px]">
               {selectedCreator?.description}
             </p>
-            <p className="md:text-sm font-medium text-gray-600 text-[10px]">
-              {selectedCreator?.email}
-            </p>
           </div>
         </div>
         <div>
@@ -375,7 +431,11 @@ function ViewCourse() {
               subTitle={course?.subTitle}
               category={course?.category}
               price={course?.price}
-              enrolledStudents={course.enrolledStudents?.length}
+              enrolledStudents={
+                course.enrolledStudentCount ??
+                course.enrolledStudents?.length ??
+                0
+              }
               lectures={course.lectures?.length}
               avgRating={calculateAvgReview(course?.reviews)}
             />
