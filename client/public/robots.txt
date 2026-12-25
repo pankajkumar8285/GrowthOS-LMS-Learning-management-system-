@@ -1,3 +1,10 @@
 User-agent: *
 Allow: /
+
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /student-dashboard/
+Disallow: /editprofile/
+
 Sitemap: https://growthos-lms.vercel.app/sitemap.xml

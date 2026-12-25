@@ -12,6 +12,7 @@ import { testRouter } from "./routes/test.route.js";
 import { chatRouter } from "./routes/chat.route.js";
 import { adminRouter } from "./routes/admin.router.js";
 
+
 import { sitemap } from "./controllers/seo.controller.js";
 const app = express();
 const allowedOrigins = new Set(
