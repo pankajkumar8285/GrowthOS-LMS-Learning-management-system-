@@ -49,9 +49,20 @@ const updateProfile = asynchandler(async (req, res) => {
 });
 
 const getAllUsers = asynchandler(async (req, res) => {
-  const users = await User.find({role:"educator",isActive:{$ne:false}}).select("name avatar description role");
+  const users = await User.find({
+    role: "educator",
+    isActive: { $ne: false },
+  })
+    .select("_id name avatar description role isActive")
+    .lean();
 
-  return res.status(200).json(new ApiResponse(200, users, "All users fetched successfully"))
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      users,
+      "All educators fetched successfully"
+    )
+  );
 });
 
 const getUserById = asynchandler(async (req, res) => {

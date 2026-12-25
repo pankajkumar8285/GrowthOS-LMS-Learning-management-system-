@@ -4,36 +4,43 @@ import axios from "axios";
 import { setUsers } from "../redux/userSlice";
 import { serverUrl } from "../App";
 
-export default function getAllUsers(authLoading, userData) {
+export default function useAllUsers() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    
-    if (authLoading) return;
-
-    
-    if (!userData) {
-      dispatch(setUsers([]));
-      return;
-    }
+    const controller = new AbortController();
 
     const fetchUsers = async () => {
       try {
         const res = await axios.get(
           `${serverUrl}/user/get-allusers`,
-          { withCredentials: true }
+          {
+            signal: controller.signal,
+            timeout: 15000,
+          }
         );
 
-        dispatch(setUsers(res.data.data));
-      } catch (error) {
-        dispatch(setUsers([]));
+        const users = res.data?.data;
 
-        if (error.response?.status !== 401) {
-          console.error("Error fetching users:", error);
+        dispatch(
+          setUsers(Array.isArray(users) ? users : [])
+        );
+      } catch (error) {
+        if (
+          axios.isCancel(error) ||
+          controller.signal.aborted
+        ) {
+          return;
         }
+
+        console.error("Error fetching educators:", error);
+
+        dispatch(setUsers([]));
       }
     };
 
     fetchUsers();
-  }, [authLoading, userData, dispatch]);
+
+    return () => controller.abort();
+  }, [dispatch]);
 }

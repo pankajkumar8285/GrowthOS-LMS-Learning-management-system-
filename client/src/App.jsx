@@ -260,7 +260,7 @@ function App() {
   useAllReviews();
   useAllCourses();
   usePublishedCourse();
-  useAllUsers(authLoading, userData);
+  useAllUsers();
   useCreatorCourse(authLoading, userData);
 
   // Scroll to top button
