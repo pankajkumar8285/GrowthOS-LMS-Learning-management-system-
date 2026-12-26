@@ -6,10 +6,6 @@
       "destination": "https://growthos-lms-learning-management-system.onrender.com/api/:path*"
     },
     {
-      "source": "/sitemap.xml",
-      "destination": "https://growthos-lms-learning-management-system.onrender.com/sitemap.xml"
-    },
-    {
       "source": "/health",
       "destination": "https://growthos-lms-learning-management-system.onrender.com/health"
     },
