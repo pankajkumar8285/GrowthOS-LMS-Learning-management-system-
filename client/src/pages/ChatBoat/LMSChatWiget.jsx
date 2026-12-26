@@ -36,12 +36,18 @@ export default function LMSChatWidget(props) {
     setContext((prev) => ({ ...prev, ...props }));
   }, [props.courseName, props.lectureTitle, props.courseContent, props.studentLevel]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
   const toggle = () => {
-    setIsOpen((o) => {
-      document.body.style.overflow = !o ? "hidden" : "";
-      if (!o) setShowPulse(false);
-      return !o;
-    });
+    setShowPulse(false);
+    setIsOpen((open) => !open);
   };
 
   const lvlStyle = levelMeta[context.studentLevel] || levelMeta.intermediate;
@@ -54,16 +60,17 @@ export default function LMSChatWidget(props) {
         aria-label="AI Tutor Chat"
         aria-modal="true"
         className={[
-          "fixed z-[9998] flex flex-col overflow-hidden",
+          // Cover the page's floating scroll control while the tutor is open.
+          "fixed z-[10000] flex flex-col overflow-hidden",
           "transition-all duration-300 ease-out",
           "md:bottom-24 md:right-6 md:w-[400px] md:h-[600px] md:max-h-[calc(100dvh-112px)] md:rounded-2xl",
           "sm:max-md:bottom-20 sm:max-md:right-4 sm:max-md:w-[360px] sm:max-md:h-[560px] sm:max-md:max-h-[calc(100dvh-100px)] sm:max-md:rounded-2xl",
-          "max-sm:inset-0 max-sm:w-full max-sm:h-[100dvh] max-sm:rounded-none",
+          "max-sm:inset-0 max-sm:w-full max-sm:h-[100dvh] max-sm:rounded-none max-sm:pb-[env(safe-area-inset-bottom)]",
           "bg-[#0d0e14] border border-white/[0.07]",
           "shadow-[0_40px_100px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)]",
           isOpen
             ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-            : "opacity-0 translate-y-4 scale-[0.96] pointer-events-none",
+            : "invisible opacity-0 translate-y-4 scale-[0.96] pointer-events-none",
         ].join(" ")}
       >
         {/* HEADER */}
@@ -100,9 +107,9 @@ export default function LMSChatWidget(props) {
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                 </svg>
               </button>
-              <button onClick={toggle}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-white/25 hover:text-white/60 hover:bg-white/[0.06] transition-all md:hidden">
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <button type="button" onClick={toggle} aria-label="Close AI Tutor"
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/[0.06] transition-all md:hidden">
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
               </button>
@@ -160,18 +167,18 @@ export default function LMSChatWidget(props) {
         <ChatInput onSend={sendMessage} disabled={isTyping} />
       </div>
 
-      {/* FAB */}
+      {/* Small screens use the header close button while the tutor is open. */}
       <button
         onClick={toggle}
         aria-label={isOpen ? "Close AI Tutor" : "Open AI Tutor"}
-        className="fixed z-[9999] bottom-6 right-6 max-sm:bottom-5 max-sm:right-4
+        className={`fixed z-[9999] bottom-6 right-6 max-sm:bottom-5 max-sm:right-4
           w-14 h-14 max-sm:w-12 max-sm:h-12
           rounded-2xl max-sm:rounded-xl
           bg-gradient-to-br from-violet-600 to-indigo-600
           shadow-[0_8px_30px_rgba(124,58,237,0.55),0_2px_8px_rgba(0,0,0,0.4)]
           hover:shadow-[0_14px_40px_rgba(124,58,237,0.7)]
-          flex items-center justify-center
-          hover:scale-105 active:scale-95 transition-all duration-200"
+          ${isOpen ? "hidden md:flex" : "flex"} items-center justify-center
+          hover:scale-105 active:scale-95 transition-all duration-200`}
       >
         {showPulse && !isOpen && (
           <span className="absolute inset-0 rounded-2xl max-sm:rounded-xl animate-ping bg-violet-500/35 pointer-events-none" />
