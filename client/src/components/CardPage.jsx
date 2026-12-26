@@ -37,8 +37,8 @@ function CardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white relative">
-      <section className="text-center lg:py-10 pt-12 pb-10">
+    <div className="w-full bg-white relative">
+      <section className="text-center py-6 lg:py-10">
         <p className="text-gray-500 uppercase tracking-wider text-sm">
           Our Courses
         </p>
@@ -47,7 +47,7 @@ function CardPage() {
         </h2>
       </section>
 
-      <div className="px-4 py-6 ">
+      <div className="px-4 pt-4 pb-8 lg:py-6">
         <div
           id="courseScroll"
           className="flex gap-6 overflow-x-auto overflow-y-hidden scroll-smooth no-scrollbar"
